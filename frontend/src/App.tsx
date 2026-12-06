@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChatPanel } from './components/ChatPanel'
 import { FloatingBotWidget } from './components/FloatingBotWidget'
-import { RobotAssistant } from './components/RobotAssistant'
 import { useSpeechRecognition } from './hooks/useSpeechRecognition'
 import type {
   BotState,
@@ -149,6 +148,7 @@ export function App() {
     isSupported: isSpeechSupported,
     isListening,
     interimTranscript,
+    voiceNotice,
     stopListening,
     toggleListening,
   } = useSpeechRecognition({
@@ -169,31 +169,21 @@ export function App() {
 
   return (
     <main className="relative flex h-screen w-screen flex-col overflow-hidden bg-[#050505] text-[#F5F5F4]">
-      {/* Compact Mobile Top 3D Stage (< 768px) */}
-      <div
-        onClick={() => {
-          if (isSpeechSupported && !isLoading) {
-            toggleListening()
-          }
-        }}
-        className="order-1 h-[24vh] min-h-[170px] max-h-[210px] w-full shrink-0 overflow-hidden md:hidden"
-      >
-        <RobotAssistant botState={effectiveBotState} />
-      </div>
-
-      {/* Wide Centered Chat Workspace */}
-      <div className="order-2 min-h-0 w-full flex-1 overflow-hidden md:order-1 md:mx-auto md:flex md:h-screen md:w-full md:max-w-4xl md:flex-col">
+      {/* Wide Centered Chat Workspace (Full-width on mobile, max-w-4xl centered on desktop) */}
+      <div className="flex h-screen w-full flex-col overflow-hidden md:mx-auto md:max-w-4xl">
         <ChatPanel
           messages={messages}
           botState={effectiveBotState}
           isLoading={isLoading}
           interimTranscript={interimTranscript}
+          voiceNotice={voiceNotice}
           onSendMessage={handleSendMessage}
           onClearChat={handleClearChat}
+          onVoiceToggle={toggleListening}
         />
       </div>
 
-      {/* Draggable Floating 3D Bot Widget (Desktop & Tablet >= 768px) */}
+      {/* Draggable Floating 3D Bot Widget (Desktop & Mobile) */}
       <FloatingBotWidget
         botState={effectiveBotState}
         isSpeechSupported={isSpeechSupported}

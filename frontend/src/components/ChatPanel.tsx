@@ -4,6 +4,8 @@ import remarkGfm from 'remark-gfm'
 import {
   Bot,
   GraduationCap,
+  Mic,
+  MicOff,
   RotateCcw,
   Send,
   Sparkles,
@@ -16,8 +18,10 @@ interface ChatPanelProps {
   botState: BotState
   isLoading: boolean
   interimTranscript?: string
+  voiceNotice?: string | null
   onSendMessage: (text: string) => void
   onClearChat: () => void
+  onVoiceToggle: () => void
 }
 
 const QUICK_PROMPTS = [
@@ -63,8 +67,10 @@ export function ChatPanel({
   botState,
   isLoading,
   interimTranscript = '',
+  voiceNotice = null,
   onSendMessage,
   onClearChat,
+  onVoiceToggle,
 }: ChatPanelProps) {
   const [input, setInput] = useState('')
   const messageListRef = useRef<HTMLDivElement>(null)
@@ -265,6 +271,13 @@ export function ChatPanel({
 
       {/* Quick-Prompt Chips + Bottom Input Bar */}
       <div className="relative z-10 shrink-0 border-t border-[#EA580C]/20 bg-[#0E0B09]/70 px-3 pb-3 pt-2.5 backdrop-blur-md md:px-6 md:pb-4 md:pt-3">
+        {voiceNotice && (
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-[#EA580C]/45 bg-[#1A0D06]/90 px-3 py-1.5 text-xs text-[#FB923C] shadow-[0_0_12px_rgba(234,88,12,0.2)]">
+            <MicOff className="h-3.5 w-3.5 shrink-0 text-[#F97316]" />
+            <span>{voiceNotice}</span>
+          </div>
+        )}
+
         <div className="no-scrollbar mb-2.5 flex flex-nowrap items-center gap-1.5 overflow-x-auto whitespace-nowrap md:mb-3 md:flex-wrap md:gap-2">
           <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-[#A8A29E]">
             <Sparkles className="h-3 w-3 text-[#EA580C]" />
@@ -300,6 +313,20 @@ export function ChatPanel({
             aria-label="Ask CEC AI Campus Assistant"
             className="flex-1 rounded-xl border border-[#292524] bg-[#0C0A09] px-4 py-3 text-sm text-[#F5F5F4] placeholder-[#A8A29E]/60 outline-none transition focus:border-[#EA580C] focus:ring-1 focus:ring-[#EA580C]/40 disabled:cursor-not-allowed disabled:opacity-60"
           />
+          <button
+            type="button"
+            disabled={isLoading}
+            onClick={onVoiceToggle}
+            title={botState === 'listening' ? 'Stop voice input' : 'Speak your question'}
+            aria-label={botState === 'listening' ? 'Stop voice input' : 'Start voice input'}
+            className={`inline-flex shrink-0 items-center justify-center rounded-xl border p-3 transition focus:outline-none focus:ring-2 focus:ring-[#F97316]/50 disabled:cursor-not-allowed disabled:opacity-50 ${
+              botState === 'listening'
+                ? 'border-[#F97316] bg-[#EA580C]/25 text-[#FB923C] shadow-[0_0_16px_rgba(249,115,22,0.45)]'
+                : 'border-[#292524] bg-[#0C0A09] text-[#A8A29E] hover:border-[#EA580C]/60 hover:text-[#FB923C]'
+            }`}
+          >
+            <Mic className={`h-4 w-4 ${botState === 'listening' ? 'animate-pulse' : ''}`} />
+          </button>
           <button
             type="submit"
             disabled={isLoading || !input.trim()}

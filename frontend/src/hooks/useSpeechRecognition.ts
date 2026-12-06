@@ -58,11 +58,23 @@ export function useSpeechRecognition({
 
   const [isListening, setIsListening] = useState(false)
   const [interimTranscript, setInterimTranscript] = useState('')
-  const [speechError, setSpeechError] = useState<string | null>(null)
+  const [voiceNotice, setVoiceNotice] = useState<string | null>(null)
 
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null)
+  const noticeTimerRef = useRef<number | null>(null)
   const onFinalRef = useRef(onFinalTranscript)
   onFinalRef.current = onFinalTranscript
+
+  const showNotice = useCallback((message: string) => {
+    if (noticeTimerRef.current !== null) {
+      window.clearTimeout(noticeTimerRef.current)
+    }
+    setVoiceNotice(message)
+    noticeTimerRef.current = window.setTimeout(() => {
+      setVoiceNotice(null)
+      noticeTimerRef.current = null
+    }, 3500)
+  }, [])
 
   const stopListening = useCallback(() => {
     if (recognitionRef.current) {
@@ -76,7 +88,10 @@ export function useSpeechRecognition({
 
   const startListening = useCallback(() => {
     const Recognition = getSpeechRecognitionCtor()
-    if (!Recognition) return
+    if (!Recognition) {
+      showNotice('Voice input not supported in this browser')
+      return
+    }
 
     if (recognitionRef.current) {
       try {
@@ -94,7 +109,7 @@ export function useSpeechRecognition({
     let finalBuffer = ''
 
     recognition.onstart = () => {
-      setSpeechError(null)
+      setVoiceNotice(null)
       setInterimTranscript('')
       setIsListening(true)
     }
@@ -114,8 +129,12 @@ export function useSpeechRecognition({
     }
 
     recognition.onerror = (event) => {
-      if (event.error !== 'aborted' && event.error !== 'no-speech') {
-        setSpeechError(event.error)
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+        showNotice('Allow mic permission to speak')
+      } else if (event.error === 'no-speech') {
+        showNotice('No speech detected — tap mic and try again')
+      } else if (event.error !== 'aborted') {
+        showNotice(`Voice input error: ${event.error}`)
       }
       setIsListening(false)
       setInterimTranscript('')
@@ -133,24 +152,32 @@ export function useSpeechRecognition({
 
     recognitionRef.current = recognition
     try {
+      // Must be called synchronously inside user click/tap gesture for mobile Safari/Chrome
       recognition.start()
     } catch {
       setIsListening(false)
       recognitionRef.current = null
+      showNotice('Allow mic permission to speak')
     }
-  }, [])
+  }, [showNotice])
 
   const toggleListening = useCallback(() => {
-    if (!isSupported) return
+    if (!isSupported) {
+      showNotice('Voice input not supported in this browser')
+      return
+    }
     if (isListening) {
       stopListening()
     } else {
       startListening()
     }
-  }, [isListening, isSupported, startListening, stopListening])
+  }, [isListening, isSupported, showNotice, startListening, stopListening])
 
   useEffect(() => {
     return () => {
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current)
+      }
       if (recognitionRef.current) {
         try {
           recognitionRef.current.abort()
@@ -165,7 +192,8 @@ export function useSpeechRecognition({
     isSupported,
     isListening,
     interimTranscript,
-    speechError,
+    voiceNotice,
+    showNotice,
     startListening,
     stopListening,
     toggleListening,

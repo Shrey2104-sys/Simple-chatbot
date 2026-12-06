@@ -27,7 +27,7 @@ const CLUB_POPOVER_PROMPTS = [
   'Tell me about AAKRITI fest events',
 ] as const
 
-const MARGIN = 12
+const MARGIN = 10
 
 export function FloatingBotWidget({
   botState,
@@ -42,6 +42,7 @@ export function FloatingBotWidget({
   const [isMinimized, setIsMinimized] = useState(false)
   const [showPopover, setShowPopover] = useState(false)
 
+  const wasTapRef = useRef(false)
   const dragMetaRef = useRef<{
     active: boolean
     pointerId: number
@@ -59,8 +60,8 @@ export function FloatingBotWidget({
     startY: 0,
     originX: 0,
     originY: 0,
-    width: 240,
-    height: 240,
+    width: 144,
+    height: 144,
     moved: false,
   })
 
@@ -83,13 +84,13 @@ export function FloatingBotWidget({
   }, [position, isMinimized])
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('button[data-no-drag="true"]')) {
+    if ((e.target as HTMLElement).closest('[data-no-drag="true"]')) {
       return
     }
-    const el = containerRef.current
-    if (!el) return
-
+    const el = e.currentTarget
     const rect = el.getBoundingClientRect()
+
+    wasTapRef.current = false
     dragMetaRef.current = {
       active: true,
       pointerId: e.pointerId,
@@ -113,7 +114,7 @@ export function FloatingBotWidget({
     const dx = e.clientX - meta.startX
     const dy = e.clientY - meta.startY
 
-    if (!meta.moved && Math.hypot(dx, dy) > 6) {
+    if (!meta.moved && Math.hypot(dx, dy) >= 6) {
       meta.moved = true
     }
 
@@ -132,25 +133,45 @@ export function FloatingBotWidget({
 
     meta.active = false
     setIsDragging(false)
+    wasTapRef.current = !meta.moved && e.type === 'pointerup'
 
     try {
-      containerRef.current?.releasePointerCapture(e.pointerId)
+      e.currentTarget.releasePointerCapture(e.pointerId)
     } catch {
       // Ignore if capture already released
     }
+  }
 
-    // Treat as a click if pointer didn't drag
-    if (!meta.moved) {
-      if (isMinimized) {
-        setIsMinimized(false)
-        return
-      }
-      if (isLoading) return
-      if (isSpeechSupported) {
-        onVoiceToggle()
-      } else {
-        setShowPopover((prev) => !prev)
-      }
+  // Trigger speech recognition synchronously inside onClick for mobile Chrome & Safari
+  const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('[data-no-drag="true"]')) {
+      return
+    }
+    if (!wasTapRef.current) return
+    wasTapRef.current = false
+
+    if (isMinimized) {
+      setIsMinimized(false)
+      return
+    }
+    if (isLoading) return
+
+    if (isSpeechSupported) {
+      onVoiceToggle()
+    } else {
+      onVoiceToggle()
+      setShowPopover((prev) => !prev)
+    }
+  }
+
+  const handleMicButtonClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation()
+    if (isLoading) return
+    if (isSpeechSupported) {
+      onVoiceToggle()
+    } else {
+      onVoiceToggle()
+      setShowPopover((prev) => !prev)
     }
   }
 
@@ -163,20 +184,23 @@ export function FloatingBotWidget({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      style={
+      onClick={handleClick}
+      style={{
+        touchAction: 'none',
+        ...(position ? { left: `${position.x}px`, top: `${position.y}px` } : {}),
+      }}
+      className={`fixed z-40 touch-none select-none ${
         position
-          ? { left: `${position.x}px`, top: `${position.y}px` }
-          : undefined
-      }
-      className={`fixed z-40 hidden select-none md:block ${
-        position ? '' : 'bottom-24 right-6'
+          ? ''
+          : 'right-3 top-16 md:bottom-24 md:right-6 md:top-auto'
       } ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
     >
       {/* Fallback Quick-Club Popover when SpeechRecognition is unsupported */}
       {showPopover && !isMinimized && (
         <div
           data-no-drag="true"
-          className="absolute bottom-full right-0 mb-3 w-72 rounded-2xl border border-[#EA580C]/35 bg-[#0A0807]/95 p-3 shadow-[0_0_30px_rgba(234,88,12,0.28)] backdrop-blur-xl"
+          onPointerDown={(e) => e.stopPropagation()}
+          className="absolute right-0 top-full mt-2 w-64 rounded-2xl border border-[#EA580C]/35 bg-[#0A0807]/95 p-3 shadow-[0_0_30px_rgba(234,88,12,0.28)] backdrop-blur-xl sm:w-72 md:bottom-full md:top-auto md:mb-3 md:mt-0"
         >
           <div className="mb-2 flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#FB923C]">
@@ -186,6 +210,7 @@ export function FloatingBotWidget({
             <button
               type="button"
               data-no-drag="true"
+              onPointerDown={(e) => e.stopPropagation()}
               onClick={() => setShowPopover(false)}
               aria-label="Close quick club menu"
               className="rounded-md p-1 text-[#A8A29E] transition hover:bg-[#1C1917] hover:text-[#F5F5F4]"
@@ -200,6 +225,7 @@ export function FloatingBotWidget({
                 type="button"
                 data-no-drag="true"
                 disabled={isLoading}
+                onPointerDown={(e) => e.stopPropagation()}
                 onClick={() => {
                   setShowPopover(false)
                   onSelectPrompt(prompt)
@@ -216,36 +242,40 @@ export function FloatingBotWidget({
       {isMinimized ? (
         <div
           title="Expand CEC-BOT"
-          className={`group relative flex h-14 w-14 items-center justify-center rounded-full border bg-[#0A0807]/85 backdrop-blur-md transition ${
+          className={`group relative flex h-12 w-12 items-center justify-center rounded-full border bg-[#0A0807]/85 backdrop-blur-md transition md:h-14 md:w-14 ${
             isListening
               ? 'border-[#F97316] shadow-[0_0_24px_rgba(249,115,22,0.55)]'
               : 'border-[#EA580C]/45 shadow-[0_0_20px_rgba(234,88,12,0.28)] hover:border-[#EA580C]'
           }`}
         >
-          <Bot className="h-6 w-6 text-[#FB923C]" />
+          <Bot className="h-5 w-5 text-[#FB923C] md:h-6 md:w-6" />
           <button
             type="button"
             data-no-drag="true"
-            onClick={() => setIsMinimized(false)}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation()
+              setIsMinimized(false)
+            }}
             aria-label="Expand 3D CEC-BOT"
-            className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full border border-[#292524] bg-[#0C0A09] text-[#A8A29E] opacity-0 transition group-hover:opacity-100 hover:border-[#EA580C] hover:text-[#FB923C]"
+            className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full border border-[#292524] bg-[#0C0A09] text-[#A8A29E] opacity-90 transition md:opacity-0 md:group-hover:opacity-100 hover:border-[#EA580C] hover:text-[#FB923C]"
           >
             <Maximize2 className="h-2.5 w-2.5" />
           </button>
         </div>
       ) : (
         <div
-          className={`group relative h-60 w-60 overflow-hidden rounded-2xl border backdrop-blur-md transition-shadow ${
+          className={`group relative h-36 w-36 overflow-hidden rounded-2xl border backdrop-blur-md transition-shadow sm:h-44 sm:w-44 md:h-60 md:w-60 ${
             isListening
               ? 'border-[#F97316]/80 bg-[#0A0807]/75 shadow-[0_0_32px_rgba(249,115,22,0.45)]'
               : 'border-[#EA580C]/25 bg-[#0A0807]/55 shadow-[0_0_26px_rgba(234,88,12,0.16)] hover:border-[#EA580C]/45'
           }`}
         >
-          {/* Minimal Hover Drag Handle + Corner Minimize Button */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-2.5 py-2">
-            <div className="flex items-center gap-1 rounded-full border border-[#292524]/80 bg-[#0C0A09]/75 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-[#A8A29E] opacity-0 transition group-hover:opacity-100">
-              <GripHorizontal className="h-3 w-3 text-[#EA580C]" />
-              <span>CEC-BOT</span>
+          {/* Minimal Drag Handle + Top-Right Mic & Minimize Controls */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-2 py-1.5 md:px-2.5 md:py-2">
+            <div className="flex items-center gap-1 rounded-full border border-[#292524]/80 bg-[#0C0A09]/75 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[#A8A29E] opacity-85 transition md:px-2 md:text-[10px] md:opacity-0 md:group-hover:opacity-100">
+              <GripHorizontal className="h-2.5 w-2.5 text-[#EA580C] md:h-3 md:w-3" />
+              <span className="hidden sm:inline">CEC-BOT</span>
             </div>
 
             <div className="pointer-events-auto flex items-center gap-1">
@@ -253,13 +283,8 @@ export function FloatingBotWidget({
                 type="button"
                 data-no-drag="true"
                 disabled={isLoading}
-                onClick={() => {
-                  if (isSpeechSupported) {
-                    onVoiceToggle()
-                  } else {
-                    setShowPopover((prev) => !prev)
-                  }
-                }}
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={handleMicButtonClick}
                 title={
                   isSpeechSupported
                     ? isListening
@@ -277,7 +302,7 @@ export function FloatingBotWidget({
                 className={`rounded-lg border p-1.5 transition ${
                   isListening
                     ? 'border-[#F97316] bg-[#EA580C]/25 text-[#FB923C]'
-                    : 'border-[#292524]/80 bg-[#0C0A09]/75 text-[#A8A29E] opacity-0 group-hover:opacity-100 hover:border-[#EA580C]/60 hover:text-[#FB923C]'
+                    : 'border-[#292524]/80 bg-[#0C0A09]/80 text-[#A8A29E] opacity-90 md:opacity-0 md:group-hover:opacity-100 hover:border-[#EA580C]/60 hover:text-[#FB923C]'
                 }`}
               >
                 {isSpeechSupported ? (
@@ -294,20 +319,22 @@ export function FloatingBotWidget({
               <button
                 type="button"
                 data-no-drag="true"
-                onClick={() => {
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation()
                   setShowPopover(false)
                   setIsMinimized(true)
                 }}
                 title="Minimize CEC-BOT"
                 aria-label="Minimize 3D CEC-BOT"
-                className="rounded-lg border border-[#292524]/80 bg-[#0C0A09]/75 p-1.5 text-[#A8A29E] opacity-0 transition group-hover:opacity-100 hover:border-[#EA580C]/60 hover:text-[#FB923C]"
+                className="rounded-lg border border-[#292524]/80 bg-[#0C0A09]/80 p-1.5 text-[#A8A29E] opacity-90 transition md:opacity-0 md:group-hover:opacity-100 hover:border-[#EA580C]/60 hover:text-[#FB923C]"
               >
                 <Minimize2 className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
 
-          {/* 3D Robot Canvas (interactiveOrbit disabled so click/drag works directly) */}
+          {/* 3D Robot Canvas (interactiveOrbit disabled so touch-drag & tap work smoothly) */}
           <div className="h-full w-full">
             <RobotAssistant
               botState={botState}
@@ -318,17 +345,17 @@ export function FloatingBotWidget({
           </div>
 
           {/* Subtle Bottom Voice / Interaction Hint */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-2 z-20 flex justify-center">
+          <div className="pointer-events-none absolute inset-x-0 bottom-1.5 z-20 flex justify-center md:bottom-2">
             {isListening ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F97316]/70 bg-[#1A0D06]/90 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#FB923C]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F97316]/70 bg-[#1A0D06]/90 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[#FB923C] md:px-2.5 md:text-[10px]">
                 <span className="h-1.5 w-1.5 animate-ping rounded-full bg-[#F97316]" />
                 Listening...
               </span>
             ) : (
-              <span className="rounded-full border border-[#292524]/80 bg-[#0C0A09]/80 px-2.5 py-0.5 text-[10px] text-[#A8A29E] opacity-0 transition group-hover:opacity-100">
+              <span className="hidden rounded-full border border-[#292524]/80 bg-[#0C0A09]/80 px-2.5 py-0.5 text-[10px] text-[#A8A29E] opacity-0 transition md:inline-block md:group-hover:opacity-100">
                 {isSpeechSupported
-                  ? 'Click to speak • Drag to move'
-                  : 'Click for clubs • Drag to move'}
+                  ? 'Tap to speak • Drag to move'
+                  : 'Tap for clubs • Drag to move'}
               </span>
             )}
           </div>
