@@ -42,12 +42,12 @@ export function FloatingBotWidget({
   const [isMinimized, setIsMinimized] = useState(false)
   const [showPopover, setShowPopover] = useState(false)
 
-  const wasTapRef = useRef(false)
   const dragMetaRef = useRef<{
     active: boolean
     pointerId: number
     startX: number
     startY: number
+    startTime: number
     originX: number
     originY: number
     width: number
@@ -58,6 +58,7 @@ export function FloatingBotWidget({
     pointerId: -1,
     startX: 0,
     startY: 0,
+    startTime: 0,
     originX: 0,
     originY: 0,
     width: 144,
@@ -83,6 +84,21 @@ export function FloatingBotWidget({
     return () => window.removeEventListener('resize', clampPosition)
   }, [position, isMinimized])
 
+  const triggerBotTap = () => {
+    if (isMinimized) {
+      setIsMinimized(false)
+      return
+    }
+    if (isLoading) return
+
+    if (isSpeechSupported) {
+      onVoiceToggle()
+    } else {
+      onVoiceToggle()
+      setShowPopover((prev) => !prev)
+    }
+  }
+
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('[data-no-drag="true"]')) {
       return
@@ -90,12 +106,12 @@ export function FloatingBotWidget({
     const el = e.currentTarget
     const rect = el.getBoundingClientRect()
 
-    wasTapRef.current = false
     dragMetaRef.current = {
       active: true,
       pointerId: e.pointerId,
       startX: e.clientX,
       startY: e.clientY,
+      startTime: performance.now(),
       originX: rect.left,
       originY: rect.top,
       width: rect.width,
@@ -114,7 +130,7 @@ export function FloatingBotWidget({
     const dx = e.clientX - meta.startX
     const dy = e.clientY - meta.startY
 
-    if (!meta.moved && Math.hypot(dx, dy) >= 6) {
+    if (!meta.moved && Math.hypot(dx, dy) >= 8) {
       meta.moved = true
     }
 
@@ -133,34 +149,20 @@ export function FloatingBotWidget({
 
     meta.active = false
     setIsDragging(false)
-    wasTapRef.current = !meta.moved && e.type === 'pointerup'
 
     try {
       e.currentTarget.releasePointerCapture(e.pointerId)
     } catch {
       // Ignore if capture already released
     }
-  }
 
-  // Trigger speech recognition synchronously inside onClick for mobile Chrome & Safari
-  const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('[data-no-drag="true"]')) {
-      return
-    }
-    if (!wasTapRef.current) return
-    wasTapRef.current = false
+    const dx = e.clientX - meta.startX
+    const dy = e.clientY - meta.startY
+    const elapsed = performance.now() - meta.startTime
 
-    if (isMinimized) {
-      setIsMinimized(false)
-      return
-    }
-    if (isLoading) return
-
-    if (isSpeechSupported) {
-      onVoiceToggle()
-    } else {
-      onVoiceToggle()
-      setShowPopover((prev) => !prev)
+    // Handle tap directly in onPointerUp so Three.js Canvas never swallows mobile taps
+    if (e.type === 'pointerup' && Math.hypot(dx, dy) < 8 && elapsed < 350) {
+      triggerBotTap()
     }
   }
 
@@ -184,7 +186,6 @@ export function FloatingBotWidget({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      onClick={handleClick}
       style={{
         touchAction: 'none',
         ...(position ? { left: `${position.x}px`, top: `${position.y}px` } : {}),
@@ -200,6 +201,7 @@ export function FloatingBotWidget({
         <div
           data-no-drag="true"
           onPointerDown={(e) => e.stopPropagation()}
+          onPointerUp={(e) => e.stopPropagation()}
           className="absolute right-0 top-full mt-2 w-64 rounded-2xl border border-[#EA580C]/35 bg-[#0A0807]/95 p-3 shadow-[0_0_30px_rgba(234,88,12,0.28)] backdrop-blur-xl sm:w-72 md:bottom-full md:top-auto md:mb-3 md:mt-0"
         >
           <div className="mb-2 flex items-center justify-between">
@@ -211,6 +213,7 @@ export function FloatingBotWidget({
               type="button"
               data-no-drag="true"
               onPointerDown={(e) => e.stopPropagation()}
+              onPointerUp={(e) => e.stopPropagation()}
               onClick={() => setShowPopover(false)}
               aria-label="Close quick club menu"
               className="rounded-md p-1 text-[#A8A29E] transition hover:bg-[#1C1917] hover:text-[#F5F5F4]"
@@ -226,6 +229,7 @@ export function FloatingBotWidget({
                 data-no-drag="true"
                 disabled={isLoading}
                 onPointerDown={(e) => e.stopPropagation()}
+                onPointerUp={(e) => e.stopPropagation()}
                 onClick={() => {
                   setShowPopover(false)
                   onSelectPrompt(prompt)
@@ -253,12 +257,13 @@ export function FloatingBotWidget({
             type="button"
             data-no-drag="true"
             onPointerDown={(e) => e.stopPropagation()}
+            onPointerUp={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation()
               setIsMinimized(false)
             }}
             aria-label="Expand 3D CEC-BOT"
-            className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full border border-[#292524] bg-[#0C0A09] text-[#A8A29E] opacity-90 transition md:opacity-0 md:group-hover:opacity-100 hover:border-[#EA580C] hover:text-[#FB923C]"
+            className="absolute -right-1 -top-1 z-20 flex h-5 w-5 items-center justify-center rounded-full border border-[#292524] bg-[#0C0A09] text-[#A8A29E] opacity-90 transition md:opacity-0 md:group-hover:opacity-100 hover:border-[#EA580C] hover:text-[#FB923C]"
           >
             <Maximize2 className="h-2.5 w-2.5" />
           </button>
@@ -278,12 +283,13 @@ export function FloatingBotWidget({
               <span className="hidden sm:inline">CEC-BOT</span>
             </div>
 
-            <div className="pointer-events-auto flex items-center gap-1">
+            <div className="pointer-events-auto z-20 flex items-center gap-1">
               <button
                 type="button"
                 data-no-drag="true"
                 disabled={isLoading}
                 onPointerDown={(e) => e.stopPropagation()}
+                onPointerUp={(e) => e.stopPropagation()}
                 onClick={handleMicButtonClick}
                 title={
                   isSpeechSupported
@@ -299,7 +305,7 @@ export function FloatingBotWidget({
                       : 'Start voice input'
                     : 'Open quick club prompts'
                 }
-                className={`rounded-lg border p-1.5 transition ${
+                className={`pointer-events-auto z-20 rounded-lg border p-1.5 transition ${
                   isListening
                     ? 'border-[#F97316] bg-[#EA580C]/25 text-[#FB923C]'
                     : 'border-[#292524]/80 bg-[#0C0A09]/80 text-[#A8A29E] opacity-90 md:opacity-0 md:group-hover:opacity-100 hover:border-[#EA580C]/60 hover:text-[#FB923C]'
@@ -320,6 +326,7 @@ export function FloatingBotWidget({
                 type="button"
                 data-no-drag="true"
                 onPointerDown={(e) => e.stopPropagation()}
+                onPointerUp={(e) => e.stopPropagation()}
                 onClick={(e) => {
                   e.stopPropagation()
                   setShowPopover(false)
@@ -327,15 +334,15 @@ export function FloatingBotWidget({
                 }}
                 title="Minimize CEC-BOT"
                 aria-label="Minimize 3D CEC-BOT"
-                className="rounded-lg border border-[#292524]/80 bg-[#0C0A09]/80 p-1.5 text-[#A8A29E] opacity-90 transition md:opacity-0 md:group-hover:opacity-100 hover:border-[#EA580C]/60 hover:text-[#FB923C]"
+                className="pointer-events-auto z-20 rounded-lg border border-[#292524]/80 bg-[#0C0A09]/80 p-1.5 text-[#A8A29E] opacity-90 transition md:opacity-0 md:group-hover:opacity-100 hover:border-[#EA580C]/60 hover:text-[#FB923C]"
               >
                 <Minimize2 className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
 
-          {/* 3D Robot Canvas (interactiveOrbit disabled so touch-drag & tap work smoothly) */}
-          <div className="h-full w-full">
+          {/* 3D Robot Canvas (pointer-events-none so Canvas never swallows mobile taps/drags) */}
+          <div className="pointer-events-none h-full w-full">
             <RobotAssistant
               botState={botState}
               interactiveOrbit={false}

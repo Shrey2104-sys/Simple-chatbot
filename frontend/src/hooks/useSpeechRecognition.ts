@@ -50,6 +50,9 @@ interface UseSpeechRecognitionOptions {
   onFinalTranscript: (transcript: string) => void
 }
 
+const MIC_BLOCKED_NOTICE =
+  "Mic blocked or opened in an in-app browser — tap ⋮ and 'Open in Chrome', or allow microphone access"
+
 export function useSpeechRecognition({
   onFinalTranscript,
 }: UseSpeechRecognitionOptions) {
@@ -73,7 +76,7 @@ export function useSpeechRecognition({
     noticeTimerRef.current = window.setTimeout(() => {
       setVoiceNotice(null)
       noticeTimerRef.current = null
-    }, 3500)
+    }, 5000)
   }, [])
 
   const stopListening = useCallback(() => {
@@ -86,10 +89,10 @@ export function useSpeechRecognition({
     }
   }, [])
 
-  const startListening = useCallback(() => {
+  const startListening = useCallback(async () => {
     const Recognition = getSpeechRecognitionCtor()
     if (!Recognition) {
-      showNotice('Voice input not supported in this browser')
+      showNotice(MIC_BLOCKED_NOTICE)
       return
     }
 
@@ -98,6 +101,24 @@ export function useSpeechRecognition({
         recognitionRef.current.abort()
       } catch {
         // Ignore abort errors
+      }
+      recognitionRef.current = null
+    }
+
+    // Explicitly prompt mobile Chrome/Safari for microphone access before starting SpeechRecognition
+    if (navigator.mediaDevices?.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+        stream.getTracks().forEach((track) => track.stop())
+      } catch (err) {
+        const errName = err instanceof Error ? err.name : ''
+        if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
+          showNotice('No microphone detected on this device')
+        } else {
+          showNotice(MIC_BLOCKED_NOTICE)
+        }
+        setIsListening(false)
+        return
       }
     }
 
@@ -130,7 +151,9 @@ export function useSpeechRecognition({
 
     recognition.onerror = (event) => {
       if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-        showNotice('Allow mic permission to speak')
+        showNotice(MIC_BLOCKED_NOTICE)
+      } else if (event.error === 'audio-capture') {
+        showNotice('No microphone detected on this device')
       } else if (event.error === 'no-speech') {
         showNotice('No speech detected — tap mic and try again')
       } else if (event.error !== 'aborted') {
@@ -152,24 +175,23 @@ export function useSpeechRecognition({
 
     recognitionRef.current = recognition
     try {
-      // Must be called synchronously inside user click/tap gesture for mobile Safari/Chrome
       recognition.start()
     } catch {
       setIsListening(false)
       recognitionRef.current = null
-      showNotice('Allow mic permission to speak')
+      showNotice(MIC_BLOCKED_NOTICE)
     }
   }, [showNotice])
 
   const toggleListening = useCallback(() => {
     if (!isSupported) {
-      showNotice('Voice input not supported in this browser')
+      showNotice(MIC_BLOCKED_NOTICE)
       return
     }
     if (isListening) {
       stopListening()
     } else {
-      startListening()
+      void startListening()
     }
   }, [isListening, isSupported, showNotice, startListening, stopListening])
 
