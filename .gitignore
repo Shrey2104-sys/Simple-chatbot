@@ -1,0 +1,20 @@
+# Environment secrets
+.env
+**/.env
+.env.local
+**/.env.local
+
+# Node / Frontend
+node_modules/
+**/node_modules/
+frontend/dist/
+
+# Python / Backend
+backend/__pycache__/
+**/__pycache__/
+*.pyc
+backend/venv/
+.venv/
+
+# Vercel
+.vercel/

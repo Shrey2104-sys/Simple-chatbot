@@ -1,0 +1,173 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ChatPanel } from './components/ChatPanel'
+import { RobotAssistant } from './components/RobotAssistant'
+import type {
+  BotState,
+  ChatApiRequest,
+  ChatApiResponse,
+  ChatMessage,
+} from './types/chat'
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || "/api";
+
+function formatTime(): string {
+  return new Date().toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
+function createWelcomeMessage(): ChatMessage {
+  return {
+    id: 'welcome-cec',
+    role: 'model',
+    text: `Hello! I am the **Canara Engineering College (CEC)** AI Campus Assistant.
+
+Ask me about:
+- **Leadership & HODs** (Principal, Dean Academics, ISE/CSE/AIML/ECE HODs)
+- **Faculty & Subject Allocations** (e.g., 5th Sem ISE/CSE VTU subjects)
+- **Campus Facilities & Transport** (Benjanapadavu location, library, hostels, Mangaluru/BC Road buses)
+- **Student Clubs** (IEEE Student Branch, Coding & Tech Club, Cultural & Literary clubs)`,
+    timestamp: formatTime(),
+  }
+}
+
+export function App() {
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [
+    createWelcomeMessage(),
+  ])
+  const [botState, setBotState] = useState<BotState>('idle')
+  const [isLoading, setIsLoading] = useState(false)
+  const speakingTimerRef = useRef<number | null>(null)
+
+  const clearSpeakingTimer = useCallback(() => {
+    if (speakingTimerRef.current !== null) {
+      window.clearTimeout(speakingTimerRef.current)
+      speakingTimerRef.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    return () => clearSpeakingTimer()
+  }, [clearSpeakingTimer])
+
+  const handleClearChat = useCallback(() => {
+    if (isLoading) return
+    clearSpeakingTimer()
+    setBotState('idle')
+    setMessages([createWelcomeMessage()])
+  }, [clearSpeakingTimer, isLoading])
+
+  const handleSendMessage = useCallback(
+    async (text: string) => {
+      const trimmed = text.trim()
+      if (!trimmed || isLoading) return
+
+      clearSpeakingTimer()
+
+      const userMessage: ChatMessage = {
+        id: `user-${Date.now()}`,
+        role: 'user',
+        text: trimmed,
+        timestamp: formatTime(),
+      }
+
+      const historyPayload = messages
+        .filter((m) => !m.isError && m.id !== 'welcome-cec')
+        .map((m) => ({
+          role: m.role,
+          text: m.text,
+        }))
+
+      setMessages((prev) => [...prev, userMessage])
+      setIsLoading(true)
+      setBotState('thinking')
+
+      try {
+        const requestBody: ChatApiRequest = {
+          history: historyPayload,
+          message: trimmed,
+        }
+
+        const response = await fetch(`${API_BASE_URL}/chat`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(requestBody),
+        })
+
+        if (!response.ok) {
+          let detail = `Request failed with status ${response.status}`
+          try {
+            const errData = (await response.json()) as { detail?: string }
+            if (errData.detail) {
+              detail = errData.detail
+            }
+          } catch {
+            // Keep default status error
+          }
+          throw new Error(detail)
+        }
+
+        const data = (await response.json()) as ChatApiResponse
+
+        const botReply: ChatMessage = {
+          id: `bot-${Date.now()}`,
+          role: 'model',
+          text: data.reply,
+          timestamp: formatTime(),
+        }
+
+        setMessages((prev) => [...prev, botReply])
+        setBotState(data.bot_state || 'speaking')
+
+        speakingTimerRef.current = window.setTimeout(() => {
+          setBotState('idle')
+          speakingTimerRef.current = null
+        }, 3000)
+      } catch (err) {
+        const errMessage =
+          err instanceof Error
+            ? err.message
+            : 'Unable to reach the CEC Assistant backend.'
+
+        const errorReply: ChatMessage = {
+          id: `err-${Date.now()}`,
+          role: 'model',
+          text: `**Connection / API Error:** ${errMessage}\n\nMake sure the FastAPI backend is running on \`${API_BASE_URL}\` with a valid \`GEMINI_API_KEY\`.`,
+          timestamp: formatTime(),
+          isError: true,
+        }
+
+        setMessages((prev) => [...prev, errorReply])
+        setBotState('idle')
+      } finally {
+        setIsLoading(false)
+      }
+    },
+    [clearSpeakingTimer, isLoading, messages]
+  )
+
+  return (
+    <main className="flex h-screen w-screen flex-col overflow-hidden bg-[#050505] text-[#F5F5F4] lg:flex-row">
+      {/* Left Panel (55% on desktop) */}
+      <div className="order-2 h-[62vh] w-full overflow-hidden lg:order-1 lg:h-full lg:w-[55%]">
+        <ChatPanel
+          messages={messages}
+          botState={botState}
+          isLoading={isLoading}
+          onSendMessage={handleSendMessage}
+          onClearChat={handleClearChat}
+        />
+      </div>
+
+      {/* Right Panel (45% on desktop) */}
+      <div className="order-1 h-[38vh] w-full shrink-0 overflow-hidden lg:order-2 lg:h-full lg:w-[45%]">
+        <RobotAssistant botState={botState} />
+      </div>
+    </main>
+  )
+}
+
+export default App

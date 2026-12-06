@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #050505;
+    color: #f5f5f4;
+  }
+}
+
+/* Custom slim dark ember scrollbar for chat messages and tables */
+.chat-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.chat-scroll::-webkit-scrollbar-track {
+  background: #0c0a09;
+}
+
+.chat-scroll::-webkit-scrollbar-thumb {
+  background: #9a3412;
+  border-radius: 9999px;
+}
+
+.chat-scroll::-webkit-scrollbar-thumb:hover {
+  background: #ea580c;
+}
+
+/* Markdown styling inside assistant bubbles */
+.cec-markdown p {
+  margin-bottom: 0.6rem;
+  line-height: 1.6;
+  color: #f5f5f4;
+}
+
+.cec-markdown p:last-child {
+  margin-bottom: 0;
+}
+
+.cec-markdown ul,
+.cec-markdown ol {
+  margin: 0.45rem 0 0.65rem 1.25rem;
+}
+
+.cec-markdown ul {
+  list-style-type: disc;
+}
+
+.cec-markdown ol {
+  list-style-type: decimal;
+}
+
+.cec-markdown li {
+  margin-bottom: 0.25rem;
+  line-height: 1.55;
+  color: #f5f5f4;
+}
+
+.cec-markdown strong {
+  color: #fb923c;
+  font-weight: 600;
+}
+
+.cec-markdown code {
+  background-color: #050505;
+  border: 1px solid #292524;
+  border-radius: 0.25rem;
+  padding: 0.1rem 0.35rem;
+  font-size: 0.85em;
+  color: #fb923c;
+}
+
+.cec-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.65rem 0;
+  font-size: 0.84rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  border: 1px solid #292524;
+}
+
+.cec-markdown thead {
+  background-color: rgba(154, 52, 18, 0.28);
+}
+
+.cec-markdown th {
+  text-align: left;
+  padding: 0.5rem 0.65rem;
+  font-weight: 600;
+  color: #fb923c;
+  border-bottom: 1px solid #292524;
+}
+
+.cec-markdown td {
+  padding: 0.48rem 0.65rem;
+  border-bottom: 1px solid #1c1917;
+  color: #f5f5f4;
+}
+
+.cec-markdown tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.cec-markdown tbody tr:hover {
+  background-color: rgba(234, 88, 12, 0.08);
+}

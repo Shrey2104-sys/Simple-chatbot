@@ -1,0 +1,292 @@
+import { useEffect, useRef, useState } from 'react'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+import {
+  Bot,
+  GraduationCap,
+  RotateCcw,
+  Send,
+  Sparkles,
+  User,
+} from 'lucide-react'
+import type { BotState, ChatMessage } from '../types/chat'
+
+interface ChatPanelProps {
+  messages: ChatMessage[]
+  botState: BotState
+  isLoading: boolean
+  onSendMessage: (text: string) => void
+  onClearChat: () => void
+}
+
+const QUICK_PROMPTS = [
+  '5th Sem ISE Faculty',
+  'Who is the ISE HOD?',
+  'College Location & Buses',
+  'Campus Clubs',
+] as const
+
+const STATUS_BADGE: Record<
+  BotState,
+  { label: string; pingClass: string; coreClass: string; pillGlow: string }
+> = {
+  idle: {
+    label: 'Idle',
+    pingClass: 'animate-ping bg-[#F97316]/60',
+    coreClass: 'bg-[#F97316]',
+    pillGlow: 'shadow-[0_0_15px_rgba(234,88,12,0.2)]',
+  },
+  thinking: {
+    label: 'Thinking',
+    pingClass: 'animate-ping bg-[#F59E0B]/80',
+    coreClass: 'bg-[#F97316]',
+    pillGlow: 'shadow-[0_0_18px_rgba(234,88,12,0.32)]',
+  },
+  speaking: {
+    label: 'Speaking',
+    pingClass: 'animate-ping bg-[#FF5500]',
+    coreClass: 'bg-[#F97316]',
+    pillGlow: 'shadow-[0_0_22px_rgba(234,88,12,0.45)]',
+  },
+}
+
+export function ChatPanel({
+  messages,
+  botState,
+  isLoading,
+  onSendMessage,
+  onClearChat,
+}: ChatPanelProps) {
+  const [input, setInput] = useState('')
+  const messageListRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const el = messageListRef.current
+    if (el) {
+      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
+    }
+  }, [messages, isLoading])
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const trimmed = input.trim()
+    if (!trimmed || isLoading) return
+    onSendMessage(trimmed)
+    setInput('')
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      const trimmed = input.trim()
+      if (!trimmed || isLoading) return
+      onSendMessage(trimmed)
+      setInput('')
+    }
+  }
+
+  const status = STATUS_BADGE[botState]
+
+  return (
+    <section className="relative flex h-full flex-col overflow-hidden border-b border-[#1C1917] bg-[#050505] lg:border-b-0 lg:border-r">
+      {/* Ambient Light Blobs */}
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <div className="pointer-events-none absolute -left-20 -top-20 z-0 h-96 w-96 rounded-full bg-[#EA580C]/30 blur-[120px]" />
+        <div className="pointer-events-none absolute -right-24 top-1/2 z-0 h-80 w-80 rounded-full bg-[#9A3412]/35 blur-[110px]" />
+        <div className="pointer-events-none absolute -bottom-24 left-10 z-0 h-96 w-96 rounded-full bg-[#7C2D12]/35 blur-[120px]" />
+      </div>
+
+      {/* Header */}
+      <header className="relative z-20 flex shrink-0 items-center justify-between gap-3 overflow-hidden bg-[#0A0807]/80 px-5 py-3.5 backdrop-blur-xl">
+        {/* Soft top-center ambient glow behind the title */}
+        <div className="pointer-events-none absolute -top-10 left-1/2 h-24 w-72 -translate-x-1/2 rounded-full bg-[#EA580C]/15 blur-2xl" />
+
+        {/* Left Brand Emblem & Title Hierarchy */}
+        <div className="relative z-10 flex min-w-0 items-center gap-3.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#EA580C]/50 bg-gradient-to-br from-[#EA580C]/25 to-[#431407]/40 text-[#FB923C] shadow-[0_0_20px_rgba(234,88,12,0.3)]">
+            <GraduationCap className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <h1 className="truncate text-sm tracking-tight sm:text-base">
+              <span className="font-bold text-[#F5F5F4]">
+                Canara Engineering College
+              </span>
+              <span className="mx-2 font-semibold text-[#F97316] drop-shadow-[0_0_8px_rgba(234,88,12,0.7)]">
+                /
+              </span>
+              <span className="bg-gradient-to-r from-[#FB923C] to-[#EA580C] bg-clip-text font-semibold text-transparent">
+                AI Campus Assistant
+              </span>
+            </h1>
+            <p className="mt-0.5 truncate font-mono text-[11px] uppercase tracking-wider text-[#A8A29E]">
+              <span>BENJANAPADAVU</span>
+              <span className="mx-1.5 text-[#EA580C]/70">•</span>
+              <span>VTU AFFILIATED</span>
+              <span className="mx-1.5 text-[#EA580C]/70">•</span>
+              <span>CET: E123</span>
+            </p>
+          </div>
+        </div>
+
+        {/* Right Action & Telemetry Cluster */}
+        <div className="relative z-10 flex shrink-0 items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onClearChat}
+            disabled={isLoading}
+            title="Clear Chat"
+            aria-label="Clear Chat"
+            className="rounded-lg border border-[#292524] bg-[#0C0A09]/70 p-2 text-[#A8A29E] transition hover:border-[#EA580C]/50 hover:text-[#FB923C] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <RotateCcw className="h-4 w-4" />
+          </button>
+
+          <div
+            className={`flex shrink-0 items-center gap-2.5 rounded-full border border-[#EA580C]/40 bg-[#1A0D06]/90 px-3.5 py-1.5 transition-all ${status.pillGlow}`}
+          >
+            <span className="relative flex h-2 w-2">
+              <span
+                className={`absolute inline-flex h-full w-full rounded-full ${status.pingClass}`}
+              />
+              <span
+                className={`relative inline-flex h-2 w-2 rounded-full ${status.coreClass}`}
+              />
+            </span>
+            <span className="font-mono text-xs uppercase tracking-widest text-[#FB923C]">
+              {status.label}
+            </span>
+          </div>
+        </div>
+
+        {/* Centered 1px Neon-Orange Gradient Hairline Bottom Divider */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[1px] bg-gradient-to-r from-transparent via-[#EA580C]/70 to-transparent" />
+      </header>
+
+      {/* Scrollable Message List */}
+      <div
+        ref={messageListRef}
+        className="chat-scroll relative z-10 flex-1 space-y-4 overflow-y-auto bg-transparent px-4 py-5 sm:px-6"
+      >
+        {messages.map((msg) => {
+          const isUser = msg.role === 'user'
+          return (
+            <div
+              key={msg.id}
+              className={`flex items-start gap-3 ${
+                isUser ? 'flex-row-reverse' : 'flex-row'
+              }`}
+            >
+              <div
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
+                  isUser
+                    ? 'border-[#F97316]/70 bg-[#EA580C]/20 text-[#FB923C] shadow-[0_0_12px_rgba(234,88,12,0.25)]'
+                    : 'border-[#292524] bg-[#12100E] text-[#EA580C]'
+                }`}
+              >
+                {isUser ? (
+                  <User className="h-4 w-4" />
+                ) : (
+                  <Bot className="h-4 w-4" />
+                )}
+              </div>
+
+              <div
+                className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm sm:max-w-[80%] ${
+                  isUser
+                    ? 'rounded-tr-sm border border-[#F97316]/60 bg-[#EA580C] text-[#F5F5F4] shadow-[0_0_18px_rgba(234,88,12,0.35)]'
+                    : msg.isError
+                      ? 'rounded-tl-sm border border-red-500/40 bg-[#1A0D0D]/80 text-red-200 backdrop-blur-md'
+                      : 'rounded-tl-sm border border-[#EA580C]/20 bg-[#0E0B09]/70 text-[#F5F5F4] backdrop-blur-md'
+                }`}
+              >
+                {isUser ? (
+                  <p className="whitespace-pre-wrap leading-relaxed">
+                    {msg.text}
+                  </p>
+                ) : (
+                  <div className="cec-markdown chat-scroll overflow-x-auto pb-1">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                      {msg.text}
+                    </ReactMarkdown>
+                  </div>
+                )}
+                <div
+                  className={`mt-1.5 text-[10px] ${
+                    isUser ? 'text-[#F5F5F4]/80' : 'text-[#A8A29E]'
+                  }`}
+                >
+                  {msg.timestamp}
+                </div>
+              </div>
+            </div>
+          )
+        })}
+
+        {isLoading && (
+          <div className="flex items-start gap-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#EA580C]/50 bg-[#9A3412]/25 text-[#FB923C]">
+              <Bot className="h-4 w-4" />
+            </div>
+            <div className="rounded-2xl rounded-tl-sm border border-[#EA580C]/20 bg-[#0E0B09]/70 px-4 py-3 text-sm text-[#F5F5F4] shadow-[0_0_14px_rgba(234,88,12,0.18)] backdrop-blur-md">
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 animate-bounce rounded-full bg-[#EA580C] [animation-delay:-0.3s]" />
+                <span className="h-2 w-2 animate-bounce rounded-full bg-[#EA580C] [animation-delay:-0.15s]" />
+                <span className="h-2 w-2 animate-bounce rounded-full bg-[#EA580C]" />
+                <span className="ml-1 text-xs text-[#A8A29E]">
+                  Checking CEC records...
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+
+      </div>
+
+      {/* Quick-Prompt Chips + Bottom Input Bar */}
+      <div className="relative z-10 shrink-0 border-t border-[#EA580C]/20 bg-[#0E0B09]/70 px-4 pb-4 pt-3 backdrop-blur-md sm:px-6">
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A8A29E]">
+            <Sparkles className="h-3 w-3 text-[#EA580C]" />
+            Quick ask:
+          </span>
+          {QUICK_PROMPTS.map((prompt) => (
+            <button
+              key={prompt}
+              type="button"
+              disabled={isLoading}
+              onClick={() => onSendMessage(prompt)}
+              className="rounded-full border border-[#292524] bg-[#0C0A09] px-3 py-1 text-xs font-medium text-[#F5F5F4] transition-all hover:border-[#EA580C] hover:text-[#FB923C] hover:shadow-[0_0_14px_rgba(234,88,12,0.35)] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {prompt}
+            </button>
+          ))}
+        </div>
+
+        <form onSubmit={handleSubmit} className="flex items-center gap-2.5">
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={handleKeyDown}
+            disabled={isLoading}
+            placeholder={
+              isLoading
+                ? 'Awaiting CEC Assistant response...'
+                : 'Ask about CEC faculty, HODs, buses, or campus clubs...'
+            }
+            aria-label="Ask CEC AI Campus Assistant"
+            className="flex-1 rounded-xl border border-[#292524] bg-[#0C0A09] px-4 py-3 text-sm text-[#F5F5F4] placeholder-[#A8A29E]/60 outline-none transition focus:border-[#EA580C] focus:ring-1 focus:ring-[#EA580C]/40 disabled:cursor-not-allowed disabled:opacity-60"
+          />
+          <button
+            type="submit"
+            disabled={isLoading || !input.trim()}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#EA580C] px-4 py-3 text-sm font-semibold text-[#F5F5F4] shadow-[0_0_16px_rgba(234,88,12,0.35)] transition hover:bg-[#F97316] focus:outline-none focus:ring-2 focus:ring-[#F97316]/60 disabled:cursor-not-allowed disabled:bg-[#1C1917] disabled:text-[#A8A29E] disabled:shadow-none"
+          >
+            <Send className="h-4 w-4" />
+            <span className="hidden sm:inline">Send</span>
+          </button>
+        </form>
+      </div>
+    </section>
+  )
+}

@@ -1,0 +1,281 @@
+{
+  "college_info": {
+    "name": "Canara Engineering College (CEC)",
+    "address": "Sudheendra Nagar, Benjanapadavu, Bantwal Taluk, Mangaluru - 574219, Karnataka",
+    "established": 2001,
+    "management": "Canara High School Association (Konkani Linguistic Minority Institution)",
+    "affiliation": "Visvesvaraya Technological University (VTU), Belagavi",
+    "accreditation": ["NAAC A Grade", "NBA Accredited", "AICTE Approved"],
+    "cet_code": "E123",
+    "campus_size_acres": 26,
+    "student_metrics": {
+      "annual_be_intake": "664 to 750 students across 7 branches",
+      "estimated_total_students": "1,500 - 2,200+ across all 4 years",
+      "branch_intakes": {
+        "CSE": 180,
+        "ISE": 180,
+        "ECE": 120,
+        "AIML": 120,
+        "CSD": 60,
+        "CSBS": 60,
+        "Mechanical": 30
+      }
+    },
+    "transport": {
+      "total_buses": 18,
+      "total_routes": 11,
+      "coverage": ["Mangaluru City", "Surathkal", "Moodabidri", "B.C. Road", "Bantwal", "Puttur"]
+    },
+    "facilities": [
+      "Central Library (36,000+ books & digital e-Vidya access)",
+      "Separate On-Campus Boys & Girls Hostels (168 rooms in Girls Hostel)",
+      "750-seat Auditorium & Seminar Halls",
+      "100 Mbps Wi-Fi Campus & 114-PC Cyber Centre",
+      "Two Canteens & Convenience Store",
+      "On-Campus Canara Bank Branch & 24x7 ATM",
+      "Sports Complex (Cricket, Football, Basketball, Volleyball, Indoor Games)",
+      "Medical tie-up with Father Muller Hospital"
+    ]
+  },
+  "leadership": {
+    "principal": "Dr. Mahesh Prasanna K",
+    "dean_academics": "Dr. Demian Antony D'Mello",
+    "hods": {
+      "ISE": {
+        "department_name": "Information Science & Engineering",
+        "hod": "Dr. Ganesh Pai"
+      },
+      "CSE": {
+        "department_name": "Computer Science & Engineering",
+        "hod": "Dr. Rajgopal K T"
+      },
+      "AIML": {
+        "department_name": "Artificial Intelligence & Machine Learning",
+        "hod": "Dr. Basappa B Kodada"
+      },
+      "ECE": {
+        "department_name": "Electronics & Communication Engineering",
+        "hod": "Dr. Raghavendra M Shetty K"
+      }
+    }
+  },
+  "faculty_subjects": [
+    {
+      "department": "ISE",
+      "semester": 5,
+      "section": "VB",
+      "course_type": "PCC",
+      "subject_code": "BCS501",
+      "subject_name": "Software Engineering & Project Management (SE&PM)",
+      "l_t_p_s": "3-0-0-0",
+      "credits": 3,
+      "faculty": "Mr. Pradeep M"
+    },
+    {
+      "department": "ISE",
+      "semester": 5,
+      "section": "VB",
+      "course_type": "IPCC",
+      "subject_code": "BCS502",
+      "subject_name": "Computer Networks (CN)",
+      "l_t_p_s": "3-0-2-0",
+      "credits": 4,
+      "faculty": "Mr. Sandeep Kini M / Ms. Navyashree Shetty B"
+    },
+    {
+      "department": "ISE",
+      "semester": 5,
+      "section": "VB",
+      "course_type": "PCC",
+      "subject_code": "BCS503",
+      "subject_name": "Theory of Computations (TOC)",
+      "l_t_p_s": "3-2-0-0",
+      "credits": 4,
+      "faculty": "Ms. Shilpa B"
+    },
+    {
+      "department": "ISE",
+      "semester": 5,
+      "section": "VB",
+      "course_type": "PCCL",
+      "subject_code": "BAIL504",
+      "subject_name": "Data Visualization Lab (DV Lab)",
+      "l_t_p_s": "0-0-2-0",
+      "credits": 1,
+      "faculty": "Ms. Geethalaxmi / Mr. Ramesh Nayak"
+    },
+    {
+      "department": "ISE",
+      "semester": 5,
+      "section": "VB",
+      "course_type": "PEC",
+      "subject_code": "BCS515B",
+      "subject_name": "Artificial Intelligence (AI)",
+      "l_t_p_s": "3-0-0-0",
+      "credits": 3,
+      "faculty": "Mr. Ramesh Nayak"
+    },
+    {
+      "department": "ISE",
+      "semester": 5,
+      "section": "VB",
+      "course_type": "PROJ",
+      "subject_code": "BIS586",
+      "subject_name": "Mini Project (MP)",
+      "l_t_p_s": "0-0-4-0",
+      "credits": 2,
+      "faculty": "Mr. Pradeep M"
+    },
+    {
+      "department": "ISE",
+      "semester": 5,
+      "section": "VB",
+      "course_type": "AEC",
+      "subject_code": "BRMK557",
+      "subject_name": "Research Methodology and IPR (RM&IPR)",
+      "l_t_p_s": "2-2-0-0",
+      "credits": 3,
+      "faculty": "Ms. Yashaswini K L"
+    },
+    {
+      "department": "ISE",
+      "semester": 5,
+      "section": "VB",
+      "course_type": "HSMS",
+      "subject_code": "BCS508",
+      "subject_name": "Environmental Studies and E-Waste Management (ES)",
+      "l_t_p_s": "2-0-0-0",
+      "credits": 2,
+      "faculty": "Ms. Geethalaxmi"
+    },
+    {
+      "department": "ISE",
+      "semester": 5,
+      "section": "VB",
+      "course_type": "MC",
+      "subject_code": "BNSK559 / BPEK559 / BYOK559",
+      "subject_name": "National Service Scheme (NSS) / Physical Education (PE) (Sports and Athletics) / Yoga",
+      "l_t_p_s": "0-0-2-0",
+      "credits": 0,
+      "faculty": "Mr. Vasanth Nayak / Mr. Ramesh Nayak / Mr. Ranganatha K"
+    },
+    {
+      "department": "CSE",
+      "semester": 5,
+      "subject_code": "BCS501",
+      "subject_name": "Software Engineering & Project Management",
+      "faculty": "[Editable Placeholder] Prof. CSE Faculty A (Update in cec_knowledge.json)"
+    },
+    {
+      "department": "CSE",
+      "semester": 5,
+      "subject_code": "BCS502",
+      "subject_name": "Computer Networks",
+      "faculty": "[Editable Placeholder] Prof. CSE Faculty B (Update in cec_knowledge.json)"
+    },
+    {
+      "department": "CSE",
+      "semester": 5,
+      "subject_code": "BCS503",
+      "subject_name": "Theory of Computation (Formal Languages & Automata Theory)",
+      "faculty": "[Editable Placeholder] Prof. CSE Faculty C (Update in cec_knowledge.json)"
+    },
+    {
+      "department": "CSE",
+      "semester": 5,
+      "subject_code": "BAI515A",
+      "subject_name": "Computer Vision",
+      "faculty": "[Editable Placeholder] Prof. CSE Faculty D (Update in cec_knowledge.json)"
+    },
+    {
+      "department": "CSE",
+      "semester": 5,
+      "subject_code": "BRMK557",
+      "subject_name": "Research Methodology & IPR",
+      "faculty": "[Editable Placeholder] Prof. CSE Faculty E (Update in cec_knowledge.json)"
+    }
+  ],
+  "timetables": [
+    {
+      "department": "ISE",
+      "programme": "Information Science & Engineering",
+      "semester": 5,
+      "section": "VB",
+      "form": "Form - 4A",
+      "academic_year": "2026-27",
+      "scheme": "2022",
+      "effective_from": "07/09/2026",
+      "room": "LH 105",
+      "class_adviser": "Ms. Yashaswini K L",
+      "breaks": {
+        "morning_break": "09.55 A.M to 10.15 A.M",
+        "lunch_break": "12.05 P.M to 01.00 P.M"
+      },
+      "schedule": {
+        "Monday": [
+          { "time": "9.00-9.55", "session": "TOC (L)" },
+          { "time": "10.15-11.10", "session": "RM&IPR (L)" },
+          { "time": "11.10-12.05", "session": "SET" },
+          { "time": "1.00-1.55", "session": "SE&PM (L)" },
+          { "time": "1.55-2.45", "session": "AI (L)" },
+          { "time": "2.55-3.40", "session": "ES (L)" },
+          { "time": "3.40-4.35", "session": "Remedial" }
+        ],
+        "Tuesday": [
+          { "time": "9.00-9.55", "session": "SE&PM (L)" },
+          { "time": "10.15-12.05", "session": "CN Lab (P)" },
+          { "time": "1.00-1.55", "session": "CN (L)" },
+          { "time": "1.55-2.45", "session": "TOC (T)" },
+          { "time": "2.55-3.40", "session": "Mentoring (TG)" },
+          { "time": "3.40-4.35", "session": "Remedial" }
+        ],
+        "Wednesday": [
+          { "time": "9.00-9.55", "session": "AI (L)" },
+          { "time": "10.15-12.05", "session": "DV Lab(B1) / MiniProject(B2) (P)" },
+          { "time": "1.00-1.55", "session": "TOC (L)" },
+          { "time": "1.55-2.45", "session": "RM&IPR (L)" },
+          { "time": "2.55-4.35", "session": "MiniProject (P)" }
+        ],
+        "Thursday": [
+          { "time": "9.00-9.55", "session": "TOC (L)" },
+          { "time": "10.15-11.10", "session": "CN (L)" },
+          { "time": "11.10-12.05", "session": "ES (L)" },
+          { "time": "1.00-2.45", "session": "DV Lab(B2) / MiniProject(B1) (P)" },
+          { "time": "2.55-3.40", "session": "RM&IPR (T)" },
+          { "time": "3.40-4.35", "session": "Remedial" }
+        ],
+        "Friday": [
+          { "time": "9.00-9.55", "session": "CN (L)" },
+          { "time": "10.15-11.10", "session": "RM&IPR (T)" },
+          { "time": "11.10-12.05", "session": "AI (L)" },
+          { "time": "1.00-1.55", "session": "TOC (T)" },
+          { "time": "1.55-2.45", "session": "SE&PM (L)" },
+          { "time": "2.55-4.35", "session": "BNSK559/BPEK559/BYOK559 (P)" }
+        ],
+        "Saturday": [
+          { "time": "9.00-9.55", "session": "CN (A)" },
+          { "time": "10.15-11.10", "session": "AI (A)" },
+          { "time": "11.10-12.05", "session": "SE&PM (A)" },
+          { "time": "1.00-4.35", "session": "Departmental/Committee/Institutional Activities" }
+        ]
+      }
+    }
+  ],
+  "clubs": [
+    {
+      "name": "IEEE Student Branch",
+      "category": "Technical & Professional",
+      "description": "Student chapter of IEEE hosting technical seminars, coding contests, project expos, and professional networking events."
+    },
+    {
+      "name": "Coding & Tech Club",
+      "category": "Technical",
+      "description": "Peer-driven community focused on competitive programming, open-source development, AI/ML workshops, and campus hackathons."
+    },
+    {
+      "name": "Cultural & Literary Clubs",
+      "category": "Cultural & Arts",
+      "description": "Student clubs promoting music, dance, theatre, debating, creative writing, and annual cultural festivals at CEC."
+    }
+  ]
+}
