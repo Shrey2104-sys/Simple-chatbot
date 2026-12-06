@@ -21,13 +21,14 @@ function createWelcomeMessage(): ChatMessage {
   return {
     id: 'welcome-cec',
     role: 'model',
-    text: `Hello! I am the **Canara Engineering College (CEC)** AI Campus Assistant (Autonomous Institution under VTU).
+    text: `Hello! I am the **CEC College Club Information Bot** (CIE Group G10) for **Canara Engineering College** (Autonomous Institution under VTU).
 
 Ask me about:
-- **Leadership & HODs** (Principal, Dean Academics, ISE/CSE/AIML/ECE HODs)
-- **Faculty & Subject Allocations** (e.g., 5th Sem ISE/CSE Autonomous / VTU scheme subjects)
-- **Campus Facilities & Transport** (Benjanapadavu location, library, hostels, Mangaluru/BC Road buses)
-- **Student Clubs** (IEEE Student Branch, Coding & Tech Club, Cultural & Literary clubs)`,
+- **Student Clubs & Technical Societies** (IEEE Student Branch & chapters, Coding & Tech Club, Robotics & IoT, IIC)
+- **Cultural & Service Wings** (Cultural, Literary & Fine Arts Clubs, NSS & Social Service Wing)
+- **Membership & Activity Points** (how to join at semester start and earn VTU/Autonomous Activity Points)
+- **AAKRITI Techno-Cultural Fest** (events, hackathons, pro-shows & highlights)
+- **Extended Campus Support** (HODs, 5th-sem ISE/CSE faculty & timetables, campus buses & fees)`,
     timestamp: formatTime(),
   }
 }

@@ -20,10 +20,11 @@ interface ChatPanelProps {
 }
 
 const QUICK_PROMPTS = [
+  'Campus Clubs',
+  'IEEE & Tech Clubs',
+  'AAKRITI Fest',
   '5th Sem ISE Faculty',
   'Who is the ISE HOD?',
-  'College Location & Buses',
-  'Campus Clubs',
 ] as const
 
 const STATUS_BADGE: Record<
@@ -119,7 +120,7 @@ export function ChatPanel({
               </span>
             </h1>
             <p className="mt-0.5 truncate font-mono text-[11px] uppercase tracking-wider text-[#A8A29E]">
-              <span>BENJANAPADAVU</span>
+              <span>COLLEGE CLUB INFORMATION BOT</span>
               <span className="mx-1.5 text-[#EA580C]/70">•</span>
               <span>AUTONOMOUS</span>
               <span className="mx-1.5 text-[#EA580C]/70">•</span>
@@ -271,8 +272,8 @@ export function ChatPanel({
             disabled={isLoading}
             placeholder={
               isLoading
-                ? 'Awaiting CEC Assistant response...'
-                : 'Ask about CEC faculty, HODs, buses, or campus clubs...'
+                ? 'Awaiting CEC Club Bot response...'
+                : 'Ask about CEC clubs, IEEE, AAKRITI, faculty, or campus info...'
             }
             aria-label="Ask CEC AI Campus Assistant"
             className="flex-1 rounded-xl border border-[#292524] bg-[#0C0A09] px-4 py-3 text-sm text-[#F5F5F4] placeholder-[#A8A29E]/60 outline-none transition focus:border-[#EA580C] focus:ring-1 focus:ring-[#EA580C]/40 disabled:cursor-not-allowed disabled:opacity-60"

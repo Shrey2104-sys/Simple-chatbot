@@ -281,21 +281,49 @@
       }
     }
   ],
-  "clubs": [
-    {
-      "name": "IEEE Student Branch",
-      "category": "Technical & Professional",
-      "description": "Student chapter of IEEE hosting technical seminars, coding contests, project expos, and professional networking events."
+  "student_clubs": {
+    "membership_and_joining": {
+      "eligibility": "Open to all B.E. students across all branches and years.",
+      "how_to_join": "Students can join at the beginning of each odd or even semester during campus club orientation drives and by registering with the respective faculty or student coordinators.",
+      "activity_points": "Active club participation and event coordination count toward mandatory VTU / Autonomous Activity Points."
     },
-    {
-      "name": "Coding & Tech Club",
-      "category": "Technical",
-      "description": "Peer-driven community focused on competitive programming, open-source development, AI/ML workshops, and campus hackathons."
-    },
-    {
-      "name": "Cultural & Literary Clubs",
-      "category": "Cultural & Arts",
-      "description": "Student clubs promoting music, dance, theatre, debating, creative writing, and annual cultural festivals at CEC."
-    }
-  ]
+    "clubs": [
+      {
+        "name": "IEEE Student Branch (CEC)",
+        "category": "Technical & Professional Society",
+        "description": "Active student branch of IEEE hosting coding competitions such as IEEEXtreme, technical workshops, paper presentations, and industry talks.",
+        "specialized_chapters": [
+          "IEEE Communications Society",
+          "IEEE Sensors Council",
+          "IEEE Systems Council",
+          "IEEE Aerospace and Electronic Systems Society"
+        ]
+      },
+      {
+        "name": "Coding & Tech Club / Developer Community",
+        "category": "Technical",
+        "description": "Peer-driven developer community focused on peer programming, campus hackathons, open-source sprints, and DSA/web-development bootcamps."
+      },
+      {
+        "name": "Robotics & IoT Club",
+        "category": "Technical & Hardware",
+        "description": "Hands-on engineering club building line followers, robo-soccer bots, embedded systems, and IoT hardware prototypes for intercollegiate technical fests."
+      },
+      {
+        "name": "Institution's Innovation Council (IIC)",
+        "category": "Innovation & Entrepreneurship",
+        "description": "Ministry of Education aligned innovation cell supporting startup ideation, smart hackathons, IPR seminars, and entrepreneurship mentorship."
+      },
+      {
+        "name": "Cultural, Literary & Fine Arts Clubs",
+        "category": "Cultural & Arts",
+        "description": "Creative student wings featuring dance crews, music/band, drama, debate, sketching, and photography teams that organize campus events and represent CEC at intercollegiate fests such as AAKRITI."
+      },
+      {
+        "name": "NSS & Social Service Wing",
+        "category": "Social Service & Outreach",
+        "description": "National Service Scheme unit organizing blood donation camps, rural outreach programs, and campus sustainability drives."
+      }
+    ]
+  }
 }
