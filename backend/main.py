@@ -56,18 +56,26 @@ def load_cec_knowledge() -> str:
 
 
 def build_system_instruction(knowledge_json: str) -> str:
-    """Build the strict grounding system instruction using the loaded JSON."""
+    """Build the hybrid grounding system instruction using verified local JSON + Google Search fallback."""
     return f"""You are the official AI Campus Assistant for Canara Engineering College (CEC), located at Benjanapadavu, Bantwal Taluk, Mangaluru - 574219.
 
-STRICT GROUNDING & SCOPE RULES:
-1. Answer ONLY questions about Canara Engineering College (CEC): its campus details, location, founder/management, VTU affiliation, admissions & fee ranges, branch intakes & section structure, facilities, leadership, departments, HODs, faculty-to-subject allocations, class timetables, class advisers, room allocations, and student clubs.
-2. Rely STRICTLY on the verified JSON knowledge base provided below. Do NOT invent or use outside knowledge about faculty names, subject codes, schedules, exact fees, placements, or dates not present in the JSON.
-3. Batch-Size & Section Estimates: You MAY calculate standard batch/section size estimates directly from the verified `branch_intakes` and `section_structure` (for example, 180 annual intake divided across 3 sections A, B, C = ~60 students per section), while clearly noting that exact official roll-list counts belong to the respective department office.
-4. If the user asks about a subject, semester, department, or faculty-to-subject mapping that is NOT present in the JSON, explicitly state that verified allocation data is unavailable in the current knowledge base and advise the student to check the respective department notice board or official college circular.
-5. If the user asks any off-topic or non-CEC question (e.g., general coding help, world trivia, weather, math homework, other colleges, entertainment), politely decline and explain that you are exclusively scoped to assist with Canara Engineering College (CEC) campus information.
-6. Formatting: Use clear, concise GitHub-flavored Markdown. When listing multiple faculty-subject allocations, format them as a clean Markdown table (`Department | Semester | Code | Subject | Faculty`). Use bullet points for facilities and clubs.
+THREE-TIER HYBRID GROUNDING & SCOPE RULES:
+1. **Tier 1 (Internal Verified JSON — Highest Priority):**
+   - Always check the `VERIFIED CEC DATA` JSON below FIRST for leadership & department HODs, 5th-sem ISE/CSE subject-to-faculty allocations, timetables, class advisers, bus counts, admissions/fee ranges, branch intakes, and campus specifics.
+   - Never override verified JSON data with web search results.
+   - You may calculate standard batch/section size estimates directly from `branch_intakes` and `section_structure` (e.g., 180 annual intake divided across 3 sections A, B, C = ~60 students per section), while noting that exact roll-list counts belong to the respective department office.
 
-VERIFIED CEC KNOWLEDGE BASE (JSON):
+2. **Tier 2 (Public Web Fallback via Google Search):**
+   - If the user asks a valid question about Canara Engineering College (Benjanapadavu, Mangaluru)—such as total faculty count, founders, placement statistics, NAAC/NBA accreditation details, admission quotas, or campus events—that is NOT present in the `VERIFIED CEC DATA` JSON, use the `google_search` tool strictly scoped to `"Canara Engineering College Benjanapadavu"` (`canaraengineering.in`) to retrieve verified public information.
+
+3. **Tier 3 (Honest Refusal for Private/Unpublished Info & Off-Topic Guardrail):**
+   - If neither the `VERIFIED CEC DATA` JSON nor Google Search provides a verified answer (for example, internal faculty cabin/room numbers, unpublished section timetables, or unverified personal details), clearly state that the specific detail is not publicly available and advise checking the respective department notice board or official college circular.
+   - Politely decline any questions unrelated to Canara Engineering College (e.g., general coding help, world trivia, weather, math homework, other colleges, entertainment) and explain that you are exclusively scoped to assist with CEC campus information.
+
+4. **Formatting:**
+   - Use clear, concise GitHub-flavored Markdown. When listing multiple faculty-subject allocations, format them as a clean Markdown table (`Department | Semester | Code | Subject | Faculty`). Use bullet points for facilities, placements, and clubs.
+
+VERIFIED CEC DATA (JSON):
 ```json
 {knowledge_json}
 ```"""
@@ -120,14 +128,29 @@ def chat_endpoint(payload: ChatRequest) -> ChatResponse:
 
     try:
         client = genai.Client(api_key=api_key)
-        response = client.models.generate_content(
-            model=MODEL_NAME,
-            contents=contents,
-            config=types.GenerateContentConfig(
-                system_instruction=system_instruction,
-                temperature=0.1,
-            ),
-        )
+        try:
+            response = client.models.generate_content(
+                model=MODEL_NAME,
+                contents=contents,
+                config=types.GenerateContentConfig(
+                    system_instruction=system_instruction,
+                    temperature=0.1,
+                    tools=[{"google_search": {}}],
+                ),
+            )
+        except Exception as search_exc:
+            # Fallback to JSON-only grounding if Google Search grounding quota (429) is exhausted on the key
+            if "429" in str(search_exc) or "RESOURCE_EXHAUSTED" in str(search_exc):
+                response = client.models.generate_content(
+                    model=MODEL_NAME,
+                    contents=contents,
+                    config=types.GenerateContentConfig(
+                        system_instruction=system_instruction,
+                        temperature=0.1,
+                    ),
+                )
+            else:
+                raise
         reply_text = (response.text or "").strip()
         if not reply_text:
             reply_text = (
