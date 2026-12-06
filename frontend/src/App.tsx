@@ -151,9 +151,9 @@ export function App() {
   )
 
   return (
-    <main className="flex h-screen w-screen flex-col overflow-hidden bg-[#050505] text-[#F5F5F4] lg:flex-row">
+    <main className="flex h-screen w-screen flex-col overflow-hidden bg-[#050505] text-[#F5F5F4] md:flex-row">
       {/* Left Panel (55% on desktop) */}
-      <div className="order-2 h-[62vh] w-full overflow-hidden lg:order-1 lg:h-full lg:w-[55%]">
+      <div className="order-2 min-h-0 w-full flex-1 overflow-hidden md:order-1 md:h-screen md:w-[55%] md:flex-none">
         <ChatPanel
           messages={messages}
           botState={botState}
@@ -163,8 +163,8 @@ export function App() {
         />
       </div>
 
-      {/* Right Panel (45% on desktop) */}
-      <div className="order-1 h-[38vh] w-full shrink-0 overflow-hidden lg:order-2 lg:h-full lg:w-[45%]">
+      {/* Right Panel (45% on desktop, compact on mobile) */}
+      <div className="order-1 h-[28vh] min-h-[190px] max-h-[240px] w-full shrink-0 overflow-hidden md:order-2 md:h-screen md:max-h-none md:w-[45%]">
         <RobotAssistant botState={botState} />
       </div>
     </main>

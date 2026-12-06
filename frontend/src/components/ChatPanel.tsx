@@ -89,7 +89,7 @@ export function ChatPanel({
   const status = STATUS_BADGE[botState]
 
   return (
-    <section className="relative flex h-full flex-col overflow-hidden border-b border-[#1C1917] bg-[#050505] lg:border-b-0 lg:border-r">
+    <section className="relative flex h-full flex-col overflow-hidden border-b border-[#1C1917] bg-[#050505] md:border-b-0 md:border-r">
       {/* Ambient Light Blobs */}
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <div className="pointer-events-none absolute -left-20 -top-20 z-0 h-96 w-96 rounded-full bg-[#EA580C]/30 blur-[120px]" />
@@ -98,39 +98,51 @@ export function ChatPanel({
       </div>
 
       {/* Header */}
-      <header className="relative z-20 flex shrink-0 items-center justify-between gap-3 overflow-hidden bg-[#0A0807]/80 px-5 py-3.5 backdrop-blur-xl">
+      <header className="relative z-20 flex shrink-0 items-center justify-between gap-2.5 overflow-hidden bg-[#0A0807]/80 px-3 py-2.5 backdrop-blur-xl md:gap-3 md:px-5 md:py-3.5">
         {/* Soft top-center ambient glow behind the title */}
         <div className="pointer-events-none absolute -top-10 left-1/2 h-24 w-72 -translate-x-1/2 rounded-full bg-[#EA580C]/15 blur-2xl" />
 
         {/* Left Brand Emblem & Title Hierarchy */}
-        <div className="relative z-10 flex min-w-0 items-center gap-3.5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#EA580C]/50 bg-gradient-to-br from-[#EA580C]/25 to-[#431407]/40 text-[#FB923C] shadow-[0_0_20px_rgba(234,88,12,0.3)]">
-            <GraduationCap className="h-5 w-5" />
+        <div className="relative z-10 flex min-w-0 items-center gap-2.5 md:gap-3.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#EA580C]/50 bg-gradient-to-br from-[#EA580C]/25 to-[#431407]/40 text-[#FB923C] shadow-[0_0_20px_rgba(234,88,12,0.3)] md:h-10 md:w-10">
+            <GraduationCap className="h-4 w-4 md:h-5 md:w-5" />
           </div>
           <div className="min-w-0">
-            <h1 className="truncate text-sm tracking-tight sm:text-base">
-              <span className="font-bold text-[#F5F5F4]">
-                Canara Engineering College
+            <h1 className="text-sm leading-tight tracking-tight md:truncate md:text-base">
+              <span className="font-bold text-[#F5F5F4] md:hidden">
+                CEC Club &amp; Campus Bot
               </span>
-              <span className="mx-2 font-semibold text-[#F97316] drop-shadow-[0_0_8px_rgba(234,88,12,0.7)]">
-                /
-              </span>
-              <span className="bg-gradient-to-r from-[#FB923C] to-[#EA580C] bg-clip-text font-semibold text-transparent">
-                AI Campus Assistant
+              <span className="hidden md:inline">
+                <span className="font-bold text-[#F5F5F4]">
+                  Canara Engineering College
+                </span>
+                <span className="mx-2 font-semibold text-[#F97316] drop-shadow-[0_0_8px_rgba(234,88,12,0.7)]">
+                  /
+                </span>
+                <span className="bg-gradient-to-r from-[#FB923C] to-[#EA580C] bg-clip-text font-semibold text-transparent">
+                  AI Campus Assistant
+                </span>
               </span>
             </h1>
-            <p className="mt-0.5 truncate font-mono text-[11px] uppercase tracking-wider text-[#A8A29E]">
-              <span>COLLEGE CLUB INFORMATION BOT</span>
-              <span className="mx-1.5 text-[#EA580C]/70">•</span>
-              <span>AUTONOMOUS</span>
-              <span className="mx-1.5 text-[#EA580C]/70">•</span>
-              <span>CET: E123</span>
+            <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-[#A8A29E] md:truncate md:text-[11px]">
+              <span className="md:hidden">
+                <span>AUTONOMOUS</span>
+                <span className="mx-1.5 text-[#EA580C]/70">•</span>
+                <span>CET: E123</span>
+              </span>
+              <span className="hidden md:inline">
+                <span>COLLEGE CLUB INFORMATION BOT</span>
+                <span className="mx-1.5 text-[#EA580C]/70">•</span>
+                <span>AUTONOMOUS</span>
+                <span className="mx-1.5 text-[#EA580C]/70">•</span>
+                <span>CET: E123</span>
+              </span>
             </p>
           </div>
         </div>
 
         {/* Right Action & Telemetry Cluster */}
-        <div className="relative z-10 flex shrink-0 items-center gap-2.5">
+        <div className="relative z-10 flex shrink-0 items-center gap-2 md:gap-2.5">
           <button
             type="button"
             onClick={onClearChat}
@@ -143,7 +155,7 @@ export function ChatPanel({
           </button>
 
           <div
-            className={`flex shrink-0 items-center gap-2.5 rounded-full border border-[#EA580C]/40 bg-[#1A0D06]/90 px-3.5 py-1.5 transition-all ${status.pillGlow}`}
+            className={`hidden shrink-0 items-center gap-2.5 rounded-full border border-[#EA580C]/40 bg-[#1A0D06]/90 px-3.5 py-1.5 transition-all sm:inline-flex ${status.pillGlow}`}
           >
             <span className="relative flex h-2 w-2">
               <span
@@ -166,7 +178,7 @@ export function ChatPanel({
       {/* Scrollable Message List */}
       <div
         ref={messageListRef}
-        className="chat-scroll relative z-10 flex-1 space-y-4 overflow-y-auto bg-transparent px-4 py-5 sm:px-6"
+        className="chat-scroll relative z-10 flex-1 space-y-3 overflow-y-auto bg-transparent p-3 md:space-y-4 md:p-6"
       >
         {messages.map((msg) => {
           const isUser = msg.role === 'user'
@@ -192,7 +204,7 @@ export function ChatPanel({
               </div>
 
               <div
-                className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm sm:max-w-[80%] ${
+                className={`max-w-[88%] rounded-2xl px-3 py-2.5 text-sm md:max-w-[80%] md:px-4 md:py-3 md:text-[15px] ${
                   isUser
                     ? 'rounded-tr-sm border border-[#F97316]/60 bg-[#EA580C] text-[#F5F5F4] shadow-[0_0_18px_rgba(234,88,12,0.35)]'
                     : msg.isError
@@ -244,9 +256,9 @@ export function ChatPanel({
       </div>
 
       {/* Quick-Prompt Chips + Bottom Input Bar */}
-      <div className="relative z-10 shrink-0 border-t border-[#EA580C]/20 bg-[#0E0B09]/70 px-4 pb-4 pt-3 backdrop-blur-md sm:px-6">
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A8A29E]">
+      <div className="relative z-10 shrink-0 border-t border-[#EA580C]/20 bg-[#0E0B09]/70 px-3 pb-3 pt-2.5 backdrop-blur-md md:px-6 md:pb-4 md:pt-3">
+        <div className="no-scrollbar mb-2.5 flex flex-nowrap items-center gap-1.5 overflow-x-auto whitespace-nowrap md:mb-3 md:flex-wrap md:gap-2">
+          <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-[#A8A29E]">
             <Sparkles className="h-3 w-3 text-[#EA580C]" />
             Quick ask:
           </span>
@@ -256,7 +268,7 @@ export function ChatPanel({
               type="button"
               disabled={isLoading}
               onClick={() => onSendMessage(prompt)}
-              className="rounded-full border border-[#292524] bg-[#0C0A09] px-3 py-1 text-xs font-medium text-[#F5F5F4] transition-all hover:border-[#EA580C] hover:text-[#FB923C] hover:shadow-[0_0_14px_rgba(234,88,12,0.35)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="shrink-0 rounded-full border border-[#292524] bg-[#0C0A09] px-2.5 py-1 text-xs font-medium text-[#F5F5F4] transition-all hover:border-[#EA580C] hover:text-[#FB923C] hover:shadow-[0_0_14px_rgba(234,88,12,0.35)] disabled:cursor-not-allowed disabled:opacity-50 md:px-3"
             >
               {prompt}
             </button>

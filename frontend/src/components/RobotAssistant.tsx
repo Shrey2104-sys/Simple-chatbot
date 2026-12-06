@@ -490,13 +490,6 @@ export function RobotAssistant({ botState }: RobotAssistantProps) {
     return () => window.removeEventListener('pointermove', handlePointerMove)
   }, [])
 
-  const stateLabel =
-    botState === 'thinking'
-      ? 'Analyzing CEC Knowledge Base'
-      : botState === 'speaking'
-        ? 'Delivering Response'
-        : 'Ready • Tracking Cursor'
-
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#050505]">
       {/* Subtle radial dark-orange ambient vignette behind the 3D stage */}
@@ -513,29 +506,6 @@ export function RobotAssistant({ botState }: RobotAssistantProps) {
                 : 'radial-gradient(circle at 50% 48%, rgba(234, 88, 12, 0.18) 0%, rgba(154, 52, 18, 0.09) 36%, rgba(5, 5, 5, 0) 68%)',
         }}
       />
-
-      {/* Top HUD */}
-      <div className="pointer-events-none absolute left-4 right-4 top-4 z-10 flex items-center justify-between gap-2">
-        <div className="rounded-full border border-[#1C1917] bg-[#0C0A09]/85 px-3 py-1.5 backdrop-blur-md">
-          <span className="text-[11px] font-medium uppercase tracking-wider text-[#F5F5F4]">
-            CEC-BOT • Interactive 3D Mascot
-          </span>
-        </div>
-        <div className="flex items-center gap-2 rounded-full border border-[#292524] bg-[#0C0A09]/85 px-3 py-1.5 backdrop-blur-md">
-          <span
-            className={`h-2 w-2 rounded-full ${
-              botState === 'thinking'
-                ? 'animate-ping bg-[#D97706]'
-                : botState === 'speaking'
-                  ? 'animate-pulse bg-[#FF5500]'
-                  : 'bg-[#EA580C]'
-            }`}
-          />
-          <span className="text-xs font-medium text-[#F5F5F4]">
-            {stateLabel}
-          </span>
-        </div>
-      </div>
 
       <Canvas
         camera={{ position: [0, 0.35, 5.1], fov: 42 }}
@@ -578,12 +548,9 @@ export function RobotAssistant({ botState }: RobotAssistantProps) {
         />
       </Canvas>
 
-      {/* Bottom HUD */}
-      <div className="pointer-events-none absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between text-[11px] text-[#A8A29E]">
-        <span className="rounded-md border border-[#1C1917] bg-[#0C0A09]/80 px-2.5 py-1 backdrop-blur">
-          Drag to orbit • Move cursor to interact
-        </span>
-        <span className="hidden rounded-md border border-[#1C1917] bg-[#0C0A09]/80 px-2.5 py-1 backdrop-blur sm:inline-block">
+      {/* Bottom-Right Desktop Campus Pill */}
+      <div className="pointer-events-none absolute bottom-4 right-4 z-10 hidden md:flex">
+        <span className="rounded-md border border-[#1C1917] bg-[#0C0A09]/80 px-2.5 py-1 text-[11px] text-[#A8A29E] backdrop-blur">
           Benjanapadavu • Autonomous
         </span>
       </div>

@@ -33,6 +33,15 @@
   background: #ea580c;
 }
 
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Markdown styling inside assistant bubbles */
 .cec-markdown p {
   margin-bottom: 0.6rem;
