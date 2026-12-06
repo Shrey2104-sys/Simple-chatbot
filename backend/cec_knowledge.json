@@ -4,10 +4,18 @@
     "address": "Sudheendra Nagar, Benjanapadavu, Bantwal Taluk, Mangaluru - 574219, Karnataka",
     "established": 2001,
     "management": "Canara High School Association (Konkani Linguistic Minority Institution)",
+    "parent_body_founder": "Ammembal Subba Rao Pai (founded Canara High School Association in 1891, which established Canara Engineering College in 2001)",
     "affiliation": "Visvesvaraya Technological University (VTU), Belagavi",
     "accreditation": ["NAAC A Grade", "NBA Accredited", "AICTE Approved"],
     "cet_code": "E123",
     "campus_size_acres": 26,
+    "admissions_and_fees": {
+      "kcet_annual_fee": "Approx. ₹96,500 – ₹1,07,000 per year (as per KEA norms + college fees)",
+      "comedk_annual_fee": "Approx. ₹1.80 Lakhs – ₹2.40 Lakhs per year",
+      "management_quota_fee": "Approx. ₹2.50 Lakhs – ₹4.00 Lakhs per year for high-demand branches like CSE, ISE, and AIML (exact figures depend on current-year seat matrix; contact the CEC Admissions Office / Canara High School Association, Kodialbail, Mangaluru)",
+      "admission_contact": "Admissions Office, Canara Engineering College, Benjanapadavu / Canara High School Association, Kodialbail, Mangaluru"
+    },
+    "section_structure": "Branches with 180 annual intake (CSE, ISE) are divided into 3 sections (A, B, C) of approximately 60 students each per year.",
     "student_metrics": {
       "annual_be_intake": "664 to 750 students across 7 branches",
       "estimated_total_students": "1,500 - 2,200+ across all 4 years",
