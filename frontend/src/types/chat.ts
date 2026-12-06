@@ -1,4 +1,4 @@
-export type BotState = 'idle' | 'thinking' | 'speaking'
+export type BotState = 'idle' | 'listening' | 'thinking' | 'speaking'
 
 export type ChatRole = 'user' | 'model'
 

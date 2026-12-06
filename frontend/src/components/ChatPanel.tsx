@@ -15,6 +15,7 @@ interface ChatPanelProps {
   messages: ChatMessage[]
   botState: BotState
   isLoading: boolean
+  interimTranscript?: string
   onSendMessage: (text: string) => void
   onClearChat: () => void
 }
@@ -37,6 +38,12 @@ const STATUS_BADGE: Record<
     coreClass: 'bg-[#F97316]',
     pillGlow: 'shadow-[0_0_15px_rgba(234,88,12,0.2)]',
   },
+  listening: {
+    label: 'Listening',
+    pingClass: 'animate-ping bg-[#F97316]',
+    coreClass: 'bg-[#FB923C]',
+    pillGlow: 'shadow-[0_0_20px_rgba(249,115,22,0.45)]',
+  },
   thinking: {
     label: 'Thinking',
     pingClass: 'animate-ping bg-[#F59E0B]/80',
@@ -55,6 +62,7 @@ export function ChatPanel({
   messages,
   botState,
   isLoading,
+  interimTranscript = '',
   onSendMessage,
   onClearChat,
 }: ChatPanelProps) {
@@ -89,7 +97,7 @@ export function ChatPanel({
   const status = STATUS_BADGE[botState]
 
   return (
-    <section className="relative flex h-full flex-col overflow-hidden border-b border-[#1C1917] bg-[#050505] md:border-b-0 md:border-r">
+    <section className="relative flex h-full w-full flex-col overflow-hidden border-b border-[#1C1917] bg-[#050505] md:border-x md:border-b-0">
       {/* Ambient Light Blobs */}
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <div className="pointer-events-none absolute -left-20 -top-20 z-0 h-96 w-96 rounded-full bg-[#EA580C]/30 blur-[120px]" />
@@ -278,14 +286,16 @@ export function ChatPanel({
         <form onSubmit={handleSubmit} className="flex items-center gap-2.5">
           <input
             type="text"
-            value={input}
+            value={botState === 'listening' && interimTranscript ? interimTranscript : input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             disabled={isLoading}
             placeholder={
-              isLoading
-                ? 'Awaiting CEC Club Bot response...'
-                : 'Ask about CEC clubs, IEEE, AAKRITI, faculty, or campus info...'
+              botState === 'listening'
+                ? 'Listening... speak your CEC question now'
+                : isLoading
+                  ? 'Awaiting CEC Club Bot response...'
+                  : 'Ask about CEC clubs, IEEE, AAKRITI, faculty, or campus info...'
             }
             aria-label="Ask CEC AI Campus Assistant"
             className="flex-1 rounded-xl border border-[#292524] bg-[#0C0A09] px-4 py-3 text-sm text-[#F5F5F4] placeholder-[#A8A29E]/60 outline-none transition focus:border-[#EA580C] focus:ring-1 focus:ring-[#EA580C]/40 disabled:cursor-not-allowed disabled:opacity-60"

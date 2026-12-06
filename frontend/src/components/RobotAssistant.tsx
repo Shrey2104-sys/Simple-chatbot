@@ -13,10 +13,16 @@ import type { BotState } from '../types/chat'
 
 interface RobotAssistantProps {
   botState: BotState
+  interactiveOrbit?: boolean
+  transparentBg?: boolean
+  hideBadge?: boolean
 }
 
 const IDLE_COLOR = new THREE.Color('#EA580C')
 const IDLE_EMISSIVE = new THREE.Color('#EA580C')
+
+const LISTENING_COLOR = new THREE.Color('#FB923C')
+const LISTENING_EMISSIVE = new THREE.Color('#F97316')
 
 const THINKING_COLOR = new THREE.Color('#D97706')
 const THINKING_EMISSIVE = new THREE.Color('#B45309')
@@ -59,17 +65,21 @@ function ProceduralRobot({ botState, pointerRef }: RobotMeshProps) {
     const smooth = Math.min(1, delta * 7)
 
     const targetColor =
-      botState === 'thinking'
-        ? THINKING_COLOR
-        : botState === 'speaking'
-          ? SPEAKING_COLOR
-          : IDLE_COLOR
+      botState === 'listening'
+        ? LISTENING_COLOR
+        : botState === 'thinking'
+          ? THINKING_COLOR
+          : botState === 'speaking'
+            ? SPEAKING_COLOR
+            : IDLE_COLOR
     const targetEmissive =
-      botState === 'thinking'
-        ? THINKING_EMISSIVE
-        : botState === 'speaking'
-          ? SPEAKING_EMISSIVE
-          : IDLE_EMISSIVE
+      botState === 'listening'
+        ? LISTENING_EMISSIVE
+        : botState === 'thinking'
+          ? THINKING_EMISSIVE
+          : botState === 'speaking'
+            ? SPEAKING_EMISSIVE
+            : IDLE_EMISSIVE
 
     currentColor.lerp(targetColor, smooth)
     currentEmissive.lerp(targetEmissive, smooth)
@@ -126,7 +136,12 @@ function ProceduralRobot({ botState, pointerRef }: RobotMeshProps) {
     let visorScaleY = 1
     let visorScaleX = 1
 
-    if (botState === 'thinking') {
+    if (botState === 'listening') {
+      const listenPulse = 0.5 + 0.5 * Math.sin(t * 6.0)
+      emissiveIntensity = 2.0 + listenPulse * 1.1
+      eyeScaleY = 1.08 + listenPulse * 0.1
+      eyeScaleX = 1.06
+    } else if (botState === 'thinking') {
       // Rapidly pulsing dark amber-orange between 0.8 and 2.8
       const pulse = 0.5 + 0.5 * Math.sin(t * 8.5)
       emissiveIntensity = 0.8 + pulse * 2.0
@@ -475,7 +490,12 @@ function ProceduralRobot({ botState, pointerRef }: RobotMeshProps) {
   )
 }
 
-export function RobotAssistant({ botState }: RobotAssistantProps) {
+export function RobotAssistant({
+  botState,
+  interactiveOrbit = true,
+  transparentBg = false,
+  hideBadge = false,
+}: RobotAssistantProps) {
   const pointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 })
 
   useEffect(() => {
@@ -491,7 +511,11 @@ export function RobotAssistant({ botState }: RobotAssistantProps) {
   }, [])
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#050505]">
+    <div
+      className={`relative h-full w-full overflow-hidden ${
+        transparentBg ? 'bg-transparent' : 'bg-[#050505]'
+      }`}
+    >
       {/* Subtle radial dark-orange ambient vignette behind the 3D stage */}
       <div
         className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
@@ -499,11 +523,13 @@ export function RobotAssistant({ botState }: RobotAssistantProps) {
         }`}
         style={{
           background:
-            botState === 'thinking'
-              ? 'radial-gradient(circle at 50% 48%, rgba(217, 119, 6, 0.22) 0%, rgba(154, 52, 18, 0.11) 36%, rgba(5, 5, 5, 0) 68%)'
-              : botState === 'speaking'
-                ? 'radial-gradient(circle at 50% 48%, rgba(255, 85, 0, 0.24) 0%, rgba(234, 88, 12, 0.12) 36%, rgba(5, 5, 5, 0) 68%)'
-                : 'radial-gradient(circle at 50% 48%, rgba(234, 88, 12, 0.18) 0%, rgba(154, 52, 18, 0.09) 36%, rgba(5, 5, 5, 0) 68%)',
+            botState === 'listening'
+              ? 'radial-gradient(circle at 50% 48%, rgba(249, 115, 22, 0.28) 0%, rgba(234, 88, 12, 0.14) 36%, rgba(5, 5, 5, 0) 70%)'
+              : botState === 'thinking'
+                ? 'radial-gradient(circle at 50% 48%, rgba(217, 119, 6, 0.22) 0%, rgba(154, 52, 18, 0.11) 36%, rgba(5, 5, 5, 0) 68%)'
+                : botState === 'speaking'
+                  ? 'radial-gradient(circle at 50% 48%, rgba(255, 85, 0, 0.24) 0%, rgba(234, 88, 12, 0.12) 36%, rgba(5, 5, 5, 0) 68%)'
+                  : 'radial-gradient(circle at 50% 48%, rgba(234, 88, 12, 0.18) 0%, rgba(154, 52, 18, 0.09) 36%, rgba(5, 5, 5, 0) 68%)',
         }}
       />
 
@@ -527,33 +553,39 @@ export function RobotAssistant({ botState }: RobotAssistantProps) {
           position={[0, -1.2, 2.5]}
           intensity={1.1}
           color={
-            botState === 'thinking'
-              ? '#D97706'
-              : botState === 'speaking'
-                ? '#FF5500'
-                : '#EA580C'
+            botState === 'listening'
+              ? '#FB923C'
+              : botState === 'thinking'
+                ? '#D97706'
+                : botState === 'speaking'
+                  ? '#FF5500'
+                  : '#EA580C'
           }
         />
 
         <Environment preset="city" />
         <ProceduralRobot botState={botState} pointerRef={pointerRef} />
 
-        <OrbitControls
-          enableZoom={false}
-          enablePan={false}
-          minPolarAngle={Math.PI / 3}
-          maxPolarAngle={Math.PI / 1.75}
-          minAzimuthAngle={-Math.PI / 3}
-          maxAzimuthAngle={Math.PI / 3}
-        />
+        {interactiveOrbit && (
+          <OrbitControls
+            enableZoom={false}
+            enablePan={false}
+            minPolarAngle={Math.PI / 3}
+            maxPolarAngle={Math.PI / 1.75}
+            minAzimuthAngle={-Math.PI / 3}
+            maxAzimuthAngle={Math.PI / 3}
+          />
+        )}
       </Canvas>
 
       {/* Bottom-Right Desktop Campus Pill */}
-      <div className="pointer-events-none absolute bottom-4 right-4 z-10 hidden md:flex">
-        <span className="rounded-md border border-[#1C1917] bg-[#0C0A09]/80 px-2.5 py-1 text-[11px] text-[#A8A29E] backdrop-blur">
-          Benjanapadavu • Autonomous
-        </span>
-      </div>
+      {!hideBadge && (
+        <div className="pointer-events-none absolute bottom-4 right-4 z-10 hidden md:flex">
+          <span className="rounded-md border border-[#1C1917] bg-[#0C0A09]/80 px-2.5 py-1 text-[11px] text-[#A8A29E] backdrop-blur">
+            Benjanapadavu • Autonomous
+          </span>
+        </div>
+      )}
     </div>
   )
 }

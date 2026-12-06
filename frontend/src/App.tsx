@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChatPanel } from './components/ChatPanel'
+import { FloatingBotWidget } from './components/FloatingBotWidget'
 import { RobotAssistant } from './components/RobotAssistant'
+import { useSpeechRecognition } from './hooks/useSpeechRecognition'
 import type {
   BotState,
   ChatApiRequest,
@@ -51,13 +53,6 @@ export function App() {
   useEffect(() => {
     return () => clearSpeakingTimer()
   }, [clearSpeakingTimer])
-
-  const handleClearChat = useCallback(() => {
-    if (isLoading) return
-    clearSpeakingTimer()
-    setBotState('idle')
-    setMessages([createWelcomeMessage()])
-  }, [clearSpeakingTimer, isLoading])
 
   const handleSendMessage = useCallback(
     async (text: string) => {
@@ -150,23 +145,64 @@ export function App() {
     [clearSpeakingTimer, isLoading, messages]
   )
 
+  const {
+    isSupported: isSpeechSupported,
+    isListening,
+    interimTranscript,
+    stopListening,
+    toggleListening,
+  } = useSpeechRecognition({
+    onFinalTranscript: (spokenText) => {
+      void handleSendMessage(spokenText)
+    },
+  })
+
+  const handleClearChat = useCallback(() => {
+    if (isLoading) return
+    stopListening()
+    clearSpeakingTimer()
+    setBotState('idle')
+    setMessages([createWelcomeMessage()])
+  }, [clearSpeakingTimer, isLoading, stopListening])
+
+  const effectiveBotState: BotState = isListening ? 'listening' : botState
+
   return (
-    <main className="flex h-screen w-screen flex-col overflow-hidden bg-[#050505] text-[#F5F5F4] md:flex-row">
-      {/* Left Panel (55% on desktop) */}
-      <div className="order-2 min-h-0 w-full flex-1 overflow-hidden md:order-1 md:h-screen md:w-[55%] md:flex-none">
+    <main className="relative flex h-screen w-screen flex-col overflow-hidden bg-[#050505] text-[#F5F5F4]">
+      {/* Compact Mobile Top 3D Stage (< 768px) */}
+      <div
+        onClick={() => {
+          if (isSpeechSupported && !isLoading) {
+            toggleListening()
+          }
+        }}
+        className="order-1 h-[24vh] min-h-[170px] max-h-[210px] w-full shrink-0 overflow-hidden md:hidden"
+      >
+        <RobotAssistant botState={effectiveBotState} />
+      </div>
+
+      {/* Wide Centered Chat Workspace */}
+      <div className="order-2 min-h-0 w-full flex-1 overflow-hidden md:order-1 md:mx-auto md:flex md:h-screen md:w-full md:max-w-4xl md:flex-col">
         <ChatPanel
           messages={messages}
-          botState={botState}
+          botState={effectiveBotState}
           isLoading={isLoading}
+          interimTranscript={interimTranscript}
           onSendMessage={handleSendMessage}
           onClearChat={handleClearChat}
         />
       </div>
 
-      {/* Right Panel (45% on desktop, compact on mobile) */}
-      <div className="order-1 h-[28vh] min-h-[190px] max-h-[240px] w-full shrink-0 overflow-hidden md:order-2 md:h-screen md:max-h-none md:w-[45%]">
-        <RobotAssistant botState={botState} />
-      </div>
+      {/* Draggable Floating 3D Bot Widget (Desktop & Tablet >= 768px) */}
+      <FloatingBotWidget
+        botState={effectiveBotState}
+        isSpeechSupported={isSpeechSupported}
+        isLoading={isLoading}
+        onVoiceToggle={toggleListening}
+        onSelectPrompt={(prompt) => {
+          void handleSendMessage(prompt)
+        }}
+      />
     </main>
   )
 }
