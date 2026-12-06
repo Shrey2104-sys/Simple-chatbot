@@ -135,22 +135,19 @@ def chat_endpoint(payload: ChatRequest) -> ChatResponse:
                 config=types.GenerateContentConfig(
                     system_instruction=system_instruction,
                     temperature=0.1,
-                    tools=[{"google_search": {}}],
+                    tools=[types.Tool(google_search=types.GoogleSearch())],
                 ),
             )
-        except Exception as search_exc:
-            # Fallback to JSON-only grounding if Google Search grounding quota (429) is exhausted on the key
-            if "429" in str(search_exc) or "RESOURCE_EXHAUSTED" in str(search_exc):
-                response = client.models.generate_content(
-                    model=MODEL_NAME,
-                    contents=contents,
-                    config=types.GenerateContentConfig(
-                        system_instruction=system_instruction,
-                        temperature=0.1,
-                    ),
-                )
-            else:
-                raise
+        except Exception as e:
+            print(f"Grounding error: {e}")
+            response = client.models.generate_content(
+                model=MODEL_NAME,
+                contents=contents,
+                config=types.GenerateContentConfig(
+                    system_instruction=system_instruction,
+                    temperature=0.1,
+                ),
+            )
         reply_text = (response.text or "").strip()
         if not reply_text:
             reply_text = (

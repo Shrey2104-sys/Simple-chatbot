@@ -43,7 +43,18 @@
       "On-Campus Canara Bank Branch & 24x7 ATM",
       "Sports Complex (Cricket, Football, Basketball, Volleyball, Indoor Games)",
       "Medical tie-up with Father Muller Hospital"
-    ]
+    ],
+    "annual_fest": {
+      "name": "AAKRITI",
+      "type": "Annual State-Level Intercollegiate Techno-Cultural Fest",
+      "duration": "3 days (typically held in February/March at the Benjanapadavu campus)",
+      "scale": "4,000–5,000+ student footfall across 100+ participating colleges",
+      "highlights": [
+        "Technical events: Hackathons, Ideathons, Code Quest, Bug Hunt, Robo Soccer, Line Follower, Paper Presentations",
+        "Cultural & Arts: Battle of Crews (dance), Symphony, Master the Mic, Sketching, Photography",
+        "Special attractions: Auto Expo, Can Food Fest, Gaming tournaments, and evening Pro-Shows"
+      ]
+    }
   },
   "leadership": {
     "principal": "Dr. Mahesh Prasanna K",
