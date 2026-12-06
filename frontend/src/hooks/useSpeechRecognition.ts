@@ -50,8 +50,8 @@ interface UseSpeechRecognitionOptions {
   onFinalTranscript: (transcript: string) => void
 }
 
-const MIC_BLOCKED_NOTICE =
-  "Mic blocked or opened in an in-app browser — tap ⋮ and 'Open in Chrome', or allow microphone access"
+const UNSUPPORTED_NOTICE =
+  'Voice input unsupported in this browser (SpeechRecognition unavailable — open in Chrome)'
 
 export function useSpeechRecognition({
   onFinalTranscript,
@@ -76,7 +76,7 @@ export function useSpeechRecognition({
     noticeTimerRef.current = window.setTimeout(() => {
       setVoiceNotice(null)
       noticeTimerRef.current = null
-    }, 5000)
+    }, 6000)
   }, [])
 
   const stopListening = useCallback(() => {
@@ -92,7 +92,8 @@ export function useSpeechRecognition({
   const startListening = useCallback(async () => {
     const Recognition = getSpeechRecognitionCtor()
     if (!Recognition) {
-      showNotice(MIC_BLOCKED_NOTICE)
+      console.error('SpeechRecognition unsupported in this browser')
+      showNotice(UNSUPPORTED_NOTICE)
       return
     }
 
@@ -111,11 +112,21 @@ export function useSpeechRecognition({
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
         stream.getTracks().forEach((track) => track.stop())
       } catch (err) {
-        const errName = err instanceof Error ? err.name : ''
-        if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
-          showNotice('No microphone detected on this device')
+        console.error('getUserMedia mic error:', err)
+        const errName = err instanceof Error ? err.name : 'UnknownError'
+        if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
+          showNotice(
+            `[${errName}] Tap the lock icon in Chrome's address bar and set Microphone to Allow`
+          )
+        } else if (
+          errName === 'NotFoundError' ||
+          errName === 'DevicesNotFoundError'
+        ) {
+          showNotice(`[${errName}] No microphone detected on this device`)
         } else {
-          showNotice(MIC_BLOCKED_NOTICE)
+          showNotice(
+            `[${errName}] Microphone unavailable (${err instanceof Error ? err.message : 'check site permissions'})`
+          )
         }
         setIsListening(false)
         return
@@ -150,14 +161,21 @@ export function useSpeechRecognition({
     }
 
     recognition.onerror = (event) => {
+      console.error('SpeechRecognition error:', event.error)
       if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-        showNotice(MIC_BLOCKED_NOTICE)
+        showNotice(
+          `[${event.error}] Tap the lock icon in Chrome's address bar and set Microphone to Allow`
+        )
       } else if (event.error === 'audio-capture') {
-        showNotice('No microphone detected on this device')
+        showNotice(
+          `[${event.error}] No microphone audio captured — check device mic`
+        )
       } else if (event.error === 'no-speech') {
-        showNotice('No speech detected — tap mic and try again')
+        showNotice(
+          `[${event.error}] No speech detected — tap mic and speak right away`
+        )
       } else if (event.error !== 'aborted') {
-        showNotice(`Voice input error: ${event.error}`)
+        showNotice(`[${event.error}] Voice recognition failed — try again`)
       }
       setIsListening(false)
       setInterimTranscript('')
@@ -176,16 +194,21 @@ export function useSpeechRecognition({
     recognitionRef.current = recognition
     try {
       recognition.start()
-    } catch {
+    } catch (startErr) {
+      console.error('SpeechRecognition.start() error:', startErr)
+      const startErrName =
+        startErr instanceof Error ? startErr.name : 'StartError'
       setIsListening(false)
       recognitionRef.current = null
-      showNotice(MIC_BLOCKED_NOTICE)
+      showNotice(
+        `[${startErrName}] Could not start voice input — tap mic again`
+      )
     }
   }, [showNotice])
 
   const toggleListening = useCallback(() => {
     if (!isSupported) {
-      showNotice(MIC_BLOCKED_NOTICE)
+      showNotice(UNSUPPORTED_NOTICE)
       return
     }
     if (isListening) {
