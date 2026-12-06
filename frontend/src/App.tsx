@@ -21,11 +21,11 @@ function createWelcomeMessage(): ChatMessage {
   return {
     id: 'welcome-cec',
     role: 'model',
-    text: `Hello! I am the **Canara Engineering College (CEC)** AI Campus Assistant.
+    text: `Hello! I am the **Canara Engineering College (CEC)** AI Campus Assistant (Autonomous Institution under VTU).
 
 Ask me about:
 - **Leadership & HODs** (Principal, Dean Academics, ISE/CSE/AIML/ECE HODs)
-- **Faculty & Subject Allocations** (e.g., 5th Sem ISE/CSE VTU subjects)
+- **Faculty & Subject Allocations** (e.g., 5th Sem ISE/CSE Autonomous / VTU scheme subjects)
 - **Campus Facilities & Transport** (Benjanapadavu location, library, hostels, Mangaluru/BC Road buses)
 - **Student Clubs** (IEEE Student Branch, Coding & Tech Club, Cultural & Literary clubs)`,
     timestamp: formatTime(),

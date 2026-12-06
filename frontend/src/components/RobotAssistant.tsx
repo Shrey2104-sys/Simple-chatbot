@@ -584,7 +584,7 @@ export function RobotAssistant({ botState }: RobotAssistantProps) {
           Drag to orbit • Move cursor to interact
         </span>
         <span className="hidden rounded-md border border-[#1C1917] bg-[#0C0A09]/80 px-2.5 py-1 backdrop-blur sm:inline-block">
-          Benjanapadavu • VTU Affiliated
+          Benjanapadavu • Autonomous
         </span>
       </div>
     </div>

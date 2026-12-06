@@ -121,7 +121,7 @@ export function ChatPanel({
             <p className="mt-0.5 truncate font-mono text-[11px] uppercase tracking-wider text-[#A8A29E]">
               <span>BENJANAPADAVU</span>
               <span className="mx-1.5 text-[#EA580C]/70">•</span>
-              <span>VTU AFFILIATED</span>
+              <span>AUTONOMOUS</span>
               <span className="mx-1.5 text-[#EA580C]/70">•</span>
               <span>CET: E123</span>
             </p>

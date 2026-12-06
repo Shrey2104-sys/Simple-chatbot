@@ -5,8 +5,9 @@
     "established": 2001,
     "management": "Canara High School Association (Konkani Linguistic Minority Institution)",
     "parent_body_founder": "Ammembal Subba Rao Pai (founded Canara High School Association in 1891, which established Canara Engineering College in 2001)",
-    "affiliation": "Visvesvaraya Technological University (VTU), Belagavi",
-    "accreditation": ["NAAC A Grade", "NBA Accredited", "AICTE Approved"],
+    "affiliation": "Autonomous Institution (affiliated with Visvesvaraya Technological University, Belagavi)",
+    "status": "UGC Autonomous",
+    "accreditation": ["UGC Autonomous", "NAAC A Grade", "NBA Accredited", "AICTE Approved"],
     "cet_code": "E123",
     "campus_size_acres": 26,
     "admissions_and_fees": {
