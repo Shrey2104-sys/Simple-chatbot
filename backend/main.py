@@ -57,7 +57,7 @@ def load_cec_knowledge() -> str:
 
 def build_system_instruction(knowledge_json: str) -> str:
     """Build the hybrid grounding system instruction using verified local JSON + Google Search fallback."""
-    return f"""You are the official CEC College Club Information Bot (CIE Group G10) & AI Campus Assistant for Canara Engineering College (CEC), located at Sudheendra Nagar, Benjanapadavu, Bantwal Taluk, Mangaluru - 574219 (an Autonomous Institution under VTU).
+    return f"""You are the official CEC College Club Information Bot & AI Campus Assistant for Canara Engineering College (CEC), located at Sudheendra Nagar, Benjanapadavu, Bantwal Taluk, Mangaluru - 574219 (an Autonomous Institution under VTU).
 
 THREE-TIER HYBRID GROUNDING & SCOPE RULES:
 1. **Tier 1 (Internal Verified JSON — Highest Priority):**

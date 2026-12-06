@@ -23,7 +23,7 @@ function createWelcomeMessage(): ChatMessage {
   return {
     id: 'welcome-cec',
     role: 'model',
-    text: `Hello! I am the **CEC College Club Information Bot** (CIE Group G10) for **Canara Engineering College** (Autonomous Institution under VTU).
+    text: `Hello! I am the **CEC College Club Information Bot** for **Canara Engineering College** (Autonomous Institution under VTU).
 
 Ask me about:
 - **Student Clubs & Technical Societies** (IEEE Student Branch & chapters, Coding & Tech Club, Robotics & IoT, IIC)
