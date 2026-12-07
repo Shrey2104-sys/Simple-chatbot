@@ -1,4 +1,4 @@
-# Canara Engineering College (CEC) — AI Campus Assistant
+# Canara Engineering College (CEC) — AI Campus Assistant 
 
 A full-stack **Canara Engineering College (CEC)** information assistant featuring a split-screen layout:
 - **Left Panel (55%):** Interactive grounded chat UI with quick-prompt chips, Markdown table/list rendering, clear-chat control, and live status badge (`Idle` / `Thinking` / `Speaking`).
