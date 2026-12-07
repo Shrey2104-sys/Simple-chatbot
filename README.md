@@ -148,3 +148,11 @@ This repository includes `vercel.json` at the root to build the Vite React app (
 
 ### Updating Faculty & Campus Data
 Edit `backend/cec_knowledge.json` and push to `main`—Vercel will redeploy automatically and `backend/main.py` resolves `cec_knowledge.json` relative to `__file__`.
+
+---
+
+## Contributors
+
+- **Shrey** ([@Shrey2104-sys](https://github.com/Shrey2104-sys))
+- **Shamith A. Naiga** ([@shamithanaiga-gif](https://github.com/shamithanaiga-gif))
+
